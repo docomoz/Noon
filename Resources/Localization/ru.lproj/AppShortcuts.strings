@@ -1,5 +1,5 @@
 /* Russian App Shortcut phrases (Siri / Spotlight). Keys are the English phrases from
-   MurmurShortcuts in Sources/Murmur/Intents.swift; every phrase needs ${applicationName}. */
+   NoonShortcuts in Sources/Noon/Intents.swift; every phrase needs ${applicationName}. */
 
 "Play ${mix} in ${applicationName}" = "Включи ${mix} в ${applicationName}";
 "Play a mix in ${applicationName}" = "Включи микс в ${applicationName}";

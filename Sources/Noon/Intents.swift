@@ -9,16 +9,16 @@ import AppKit
 // The literals are the English text; Russian comes from Resources/Localization/ru.lproj
 // (`Localizable.strings` for titles, `AppShortcuts.strings` for phrases) — keep them in sync.
 //
-// Intents run inside the menu bar app itself (no extension): the system launches Murmur in the
+// Intents run inside the menu bar app itself (no extension): the system launches Noon in the
 // background if it isn't running, and `perform()` reaches the app's `MixStore` on the main actor.
 
-enum MurmurIntentError: Error, CustomLocalizedStringResourceConvertible {
+enum NoonIntentError: Error, CustomLocalizedStringResourceConvertible {
     case notRunning
     case mixNotFound
 
     var localizedStringResource: LocalizedStringResource {
         switch self {
-        case .notRunning: "Murmur hasn't started yet, please try again."
+        case .notRunning: "Noon hasn't started yet, please try again."
         case .mixNotFound: "This mix no longer exists."
         }
     }
@@ -28,7 +28,7 @@ extension MixStore {
     /// The store of the running app; intents are always performed inside the app process.
     @MainActor
     static func forIntents() throws -> MixStore {
-        guard let store = (NSApp.delegate as? AppDelegate)?.store else { throw MurmurIntentError.notRunning }
+        guard let store = (NSApp.delegate as? AppDelegate)?.store else { throw NoonIntentError.notRunning }
         return store
     }
 
@@ -85,7 +85,7 @@ struct MixQuery: EntityStringQuery {
 
 struct PlayMixIntent: AppIntent {
     static let title: LocalizedStringResource = "Play Mix"
-    static let description = IntentDescription("Plays a built-in or saved Murmur mix.")
+    static let description = IntentDescription("Plays a built-in or saved Noon mix.")
     static let openAppWhenRun = false
 
     @Parameter(title: "Mix", requestValueDialog: "Which mix?")
@@ -99,7 +99,7 @@ struct PlayMixIntent: AppIntent {
     func perform() async throws -> some IntentResult {
         Analytics.send("Intent.performed", ["intent": "PlayMixIntent"])
         let store = try MixStore.forIntents()
-        guard let found = store.allMixes.first(where: { $0.id == mix.id }) else { throw MurmurIntentError.mixNotFound }
+        guard let found = store.allMixes.first(where: { $0.id == mix.id }) else { throw NoonIntentError.mixNotFound }
         store.apply(found, source: .intent)
         return .result()
     }
@@ -204,15 +204,15 @@ struct StopPomodoroIntent: AppIntent {
 }
 
 struct SetVolumeIntent: AppIntent {
-    static let title: LocalizedStringResource = "Murmur Volume"
-    static let description = IntentDescription("Sets Murmur's overall volume.")
+    static let title: LocalizedStringResource = "Noon Volume"
+    static let description = IntentDescription("Sets Noon's overall volume.")
     static let openAppWhenRun = false
 
     @Parameter(title: "Volume", default: 60, controlStyle: .slider, inclusiveRange: (0, 100))
     var percent: Double
 
     static var parameterSummary: some ParameterSummary {
-        Summary("Murmur volume: \(\.$percent)")
+        Summary("Noon volume: \(\.$percent)")
     }
 
     @MainActor
@@ -225,13 +225,13 @@ struct SetVolumeIntent: AppIntent {
 
 // MARK: Focus filter
 
-/// Settings → Focus → (a Focus) → Focus Filters → Murmur: start a mix when the Focus turns on,
+/// Settings → Focus → (a Focus) → Focus Filters → Noon: start a mix when the Focus turns on,
 /// optionally pause it when the Focus ends.
 ///
 /// The system calls `perform()` when the Focus turns on (with the chosen values) and again when it
 /// turns off (with default values, i.e. no mix) — so whether to pause is remembered at activation.
-struct MurmurFocusFilter: SetFocusFilterIntent {
-    static let title: LocalizedStringResource = "Murmur Mix"
+struct NoonFocusFilter: SetFocusFilterIntent {
+    static let title: LocalizedStringResource = "Noon Mix"
     static let description: IntentDescription? = IntentDescription("Plays a mix when the Focus turns on.")
 
     @Parameter(title: "Mix")
@@ -287,7 +287,7 @@ enum FocusSession {
 
 // MARK: App Shortcuts (Spotlight / Siri without any setup)
 
-struct MurmurShortcuts: AppShortcutsProvider {
+struct NoonShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(
             intent: PlayMixIntent(),

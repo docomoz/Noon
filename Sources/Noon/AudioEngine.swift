@@ -65,7 +65,7 @@ final class AudioEngine {
         set { engine.mainMixerNode.outputVolume = newValue }
     }
 
-    /// Paused while a call keeps Murmur fully ducked: no audio IO, no CPU, no hold on a headset
+    /// Paused while a call keeps Noon fully ducked: no audio IO, no CPU, no hold on a headset
     /// that just switched to its call profile. Channels keep their state; resuming goes through
     /// `recover()`, since the output device often changes during a call (AirPods → headset mode).
     var isPaused = false {

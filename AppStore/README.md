@@ -1,39 +1,37 @@
-# Publishing Murmur on the Mac App Store
+# Publishing Noon on the Mac App Store
 
 The app is free. Everything technical is already in the project:
 
 | What | Where |
 |---|---|
-| App Sandbox | `AppStore/Murmur.entitlements` |
+| App Sandbox | `AppStore/Noon.entitlements` |
 | Privacy manifest | `AppStore/PrivacyInfo.xcprivacy` |
-| App Store build (bundle ID `com.docomoz.murmur`, signing, `.pkg`) | `build-appstore.sh` |
+| App Store build (bundle ID `com.docomoz.noon`, `Assets.car`, `DT*` keys, signing, `.pkg`) | `build-appstore.sh` |
 | Store page texts, keywords, review notes, screenshot ideas | `AppStore/metadata.md` |
 | Privacy policy | `AppStore/PRIVACY.md` |
 | Screenshot framing | `scripts/make_screenshot.swift` |
 
-The App Store version is a separate app with its own bundle ID (`com.docomoz.murmur`). The DMG from GitHub stays
-as it is (`app.murmur.mac`), and its settings are left alone.
+The App Store version is a separate app with its own bundle ID (`com.docomoz.noon`). The DMG from GitHub uses
+`app.noon.mac` (and automatically migrates saved mixes and settings from the pre-rename `app.murmur.mac` domain
+on first launch).
 
 ---
 
-## Step 1. Developer account (once, $99 a year)
+## Step 1. Developer account & compliance
 
-1. The **Apple Developer** app on iPhone or Mac → Account → sign in with your Apple ID (with two-factor
-   authentication) → **Enroll Now** → first and last name in Latin letters as in your ID → type **Individual** →
-   pay with the card on your Apple ID.
-   The app asks you to photograph your ID; the website (developer.apple.com/programs/enroll) usually skips
-   that step, but Apple may ask for the document later.
-2. Wait for the membership confirmation email (usually within 24 hours; if not — developer.apple.com/contact
-   with your Enrollment ID).
-3. App Store Connect (appstoreconnect.apple.com) → **Business** (Agreements): check that the agreement for
-   free apps is accepted. Free apps don't need banking or tax forms.
+1. Confirm your Apple Developer Program membership is active.
+2. App Store Connect (appstoreconnect.apple.com) → **Business** (Agreements):
+   - Check that the agreement for **Free Apps** is accepted. Free apps don't need banking or tax forms.
+   - Complete the **EU Digital Services Act (DSA)** compliance prompt: for a personal, completely free hobby app
+     with no ads or in-app purchases, select **Non-Trader** (no public phone/address required) — or uncheck the
+     27 EU countries under Pricing and Availability.
 
 ## Step 2. Bundle ID (5 minutes)
 
 developer.apple.com/account → **Certificates, Identifiers & Profiles** → **Identifiers** → **+** →
 **App IDs** → **App** →
-- Description: `Murmur`
-- Bundle ID: **Explicit**, `com.docomoz.murmur`
+- Description: `Noon`
+- Bundle ID: **Explicit**, `com.docomoz.noon`
 - Capabilities: leave everything unchecked
 
 → **Continue** → **Register**.
@@ -56,36 +54,41 @@ Mac Installer Distribution). `ABCDE12345` is your Team ID.
 ## Step 4. Provisioning profile (3 minutes)
 
 Certificates, Identifiers & Profiles → **Profiles** → **+** → under Distribution pick
-**Mac App Store Connect** → App ID `com.docomoz.murmur` → the Apple Distribution certificate → name
-`Murmur Mac App Store` → **Generate** → **Download**. The file lands in `~/Downloads`.
+**Mac App Store Connect** → App ID `com.docomoz.noon` → the Apple Distribution certificate → name
+`Noon Mac App Store` → **Generate** → **Download**. The file lands in `~/Downloads`.
 
 ## Step 5. The app record in App Store Connect (5 minutes)
 
 App Store Connect → **Apps** → **+** → **New App**:
 - Platforms: **macOS**
-- Name: `Murmur: Focus & Sleep Sounds` (if it's taken, see the alternatives below)
+- Name: `Noon: Ambient Focus Sounds`
 - Primary Language: **English (U.S.)** — it's what every country without its own localization sees
-- Bundle ID: `com.docomoz.murmur`
-- SKU: `murmur-mac`
+- Bundle ID: `com.docomoz.noon`
+- SKU: `noon-mac`
 - User Access: Full Access
-
-If the name is taken: `Murmur: Ambient Focus Sounds`, `Murmur: Rain & Nature Sounds`, `Murmur Ambient`.
 
 ## Step 6. Build and upload
 
-From the project folder (use your own certificate names and Team ID):
+Make sure a release (non-beta) Xcode is selected (`xcode-select -p`). From the project folder (use your own
+certificate names and Team ID):
 ```bash
-MAS_APP_IDENTITY="Apple Distribution: Maksim Berezkin (ABCDE12345)" MAS_INSTALLER_IDENTITY="3rd Party Mac Developer Installer: Maksim Berezkin (ABCDE12345)" MAS_PROFILE=~/Downloads/Murmur_Mac_App_Store.provisionprofile ./build-appstore.sh
+MAS_APP_IDENTITY="Apple Distribution: Maksim Berezkin (ABCDE12345)" \
+MAS_INSTALLER_IDENTITY="3rd Party Mac Developer Installer: Maksim Berezkin (ABCDE12345)" \
+MAS_PROFILE=~/Downloads/Noon_Mac_App_Store.provisionprofile \
+./build-appstore.sh
 ```
-The result is `build/appstore/Murmur.pkg`. The script checks that the profile was issued for this bundle ID.
+The result is `build/appstore/Noon.pkg`. The script passes `com.docomoz.noon` directly into the App Intents
+build step, compiles `Assets.car` via `actool`, injects Xcode/SDK `DT*` metadata keys into `Info.plist`,
+and verifies that the provisioning profile matches the bundle ID.
 
 Upload: install the free **Transporter** app from the Mac App Store → sign in with the same Apple ID →
-drag `Murmur.pkg` in → **Deliver**. The build shows up in App Store Connect in 15–30 minutes (you'll get an email).
+drag `Noon.pkg` in → **Deliver**. The build shows up in App Store Connect in 15–30 minutes (you'll get an email).
 If Apple finds a problem with the build itself, the error arrives by email.
 
 ## Step 7. Fill in the store page
 
-App Store Connect → the app → version **1.0 Prepare for Submission**. Everything comes from `AppStore/metadata.md`:
+App Store Connect → the app → version **1.0 Prepare for Submission** (or **1.13** to match `VERSION` in `build.sh`).
+Everything comes from `AppStore/metadata.md`:
 1. **Screenshots** — at least one at 2880×1800 (how to make them is in `metadata.md`).
 2. Promotional text, description, keywords, support and marketing URLs, copyright.
 3. **Build** → pick the uploaded build.
@@ -97,7 +100,7 @@ App Store Connect → the app → version **1.0 Prepare for Submission**. Everyt
 7. **App Privacy** → Get Started → "Yes, we collect data" → **Usage Data → Product Interaction** and
    **Identifiers → Device ID**; for each: used for Analytics, not linked to the user's identity, not used for
    tracking → Publish. (Anonymous statistics via TelemetryDeck; the answers match `AppStore/PrivacyInfo.xcprivacy`.)
-8. **Pricing and Availability** → Free, all countries.
+8. **Pricing and Availability** → Free, all countries (or exclude EU if you prefer not to submit a DSA status).
 
 Add the Russian localization in the same place (Localization → Russian): the texts are in `metadata.md`. The app's
 UI switches to Russian by itself when Russian is the Mac's first language.
@@ -111,20 +114,20 @@ App Store Connect (the App Review section); fix the issue and submit again.
 
 ## Updates
 
-1. Make the changes, bump `VERSION` (for example, `1.13`) and `BUILD_NUMBER` in `build.sh` (that's `CFBundleVersion`;
+1. Make the changes, bump `VERSION` (for example, `1.14`) and `BUILD_NUMBER` in `build.sh` (that's `CFBundleVersion`;
    every upload needs a build number strictly greater than the previous one).
 2. Run step 6 and upload with Transporter.
 3. In App Store Connect: **+ Version**, What's New (English and Russian), pick the build, submit for review.
 
-## Trying the App Store version without an account
+## Trying the App Store version without certificates
 
 ```bash
 ./build-appstore.sh
 ```
-Builds `build/appstore/Murmur.app` in the sandbox with a local signature — you can run it and check that everything
-works just like the regular version. Such a build can't be uploaded. The App Store version has no self-update
-(Sparkle is compiled out); `build/Murmur.app` after this script lacks it too, and no DMG is built:
-run `./build.sh` again for the DMG.
+Builds `build/appstore/Noon.app` in the sandbox with a local signature — you can run it and check that everything
+works inside the sandbox (Quiet During Calls, ⌃⌥P, Launch at Login, TelemetryDeck, App Intents). Such a build
+can't be uploaded. The App Store version has no self-update (Sparkle is compiled out); `build/Noon.app` after this
+script lacks it too, and no DMG is built: run `./build.sh` again for the DMG.
 
 ## Bonus: a DMG without the Gatekeeper warning
 
@@ -132,11 +135,11 @@ The same account lets you ship the GitHub DMG signed with Developer ID and notar
 "Apple could not verify the developer". You need a **Developer ID Application** certificate (Xcode → Manage
 Certificates → +) and a `notarytool` profile (once):
 ```bash
-xcrun notarytool store-credentials murmur-notary --apple-id <your Apple ID> --team-id ABCDE12345
+xcrun notarytool store-credentials noon-notary --apple-id <your Apple ID> --team-id ABCDE12345
 ```
 It asks for a password — not your regular one but an **app-specific password**: appleid.apple.com →
-Sign-In and Security → App-Specific Passwords → create one (for example, `murmur-notary`).
+Sign-In and Security → App-Specific Passwords → create one (for example, `noon-notary`).
 Then:
 ```bash
-DEVELOPER_ID="Developer ID Application: Maksim Berezkin (ABCDE12345)" NOTARY_PROFILE=murmur-notary ./build.sh
+DEVELOPER_ID="Developer ID Application: Maksim Berezkin (ABCDE12345)" NOTARY_PROFILE=noon-notary ./build.sh
 ```

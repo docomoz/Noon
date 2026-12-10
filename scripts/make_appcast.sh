@@ -1,5 +1,5 @@
 #!/bin/bash
-# Adds the release in build/Murmur.dmg to appcast.xml — the Sparkle update feed — signed with the EdDSA key.
+# Adds the release in build/Noon.dmg to appcast.xml — the Sparkle update feed — signed with the EdDSA key.
 #
 #   scripts/make_appcast.sh [notes.md|notes.html|notes.txt [notes.ru.md]]
 #
@@ -11,13 +11,13 @@
 #
 # Environment:
 #   SPARKLE_KEY_FILE  private key file (generate_keys -x); by default the key is taken from the login keychain
-#   DMG               default build/Murmur.dmg
+#   DMG               default build/Noon.dmg
 #   APPCAST           default appcast.xml
-#   DOWNLOAD_URL      default https://github.com/docomoz/Murmur/releases/download/v<version>/Murmur.dmg
+#   DOWNLOAD_URL      default https://github.com/docomoz/Noon/releases/download/v<version>/Noon.dmg
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-DMG="${DMG:-build/Murmur.dmg}"
+DMG="${DMG:-build/Noon.dmg}"
 APPCAST="${APPCAST:-appcast.xml}"
 NOTES="${1:-}"
 NOTES_RU="${2:-}"
@@ -43,8 +43,8 @@ trap cleanup EXIT
 # Read the version and the public key from the app inside the DMG itself, not from build/.
 mkdir "$MOUNT"
 hdiutil attach -quiet -nobrowse -readonly -noautoopen -mountpoint "$MOUNT" "$DMG"
-PLIST="$MOUNT/Murmur.app/Contents/Info.plist"
-[ -f "$PLIST" ] || fail "no Murmur.app in $DMG"
+PLIST="$MOUNT/Noon.app/Contents/Info.plist"
+[ -f "$PLIST" ] || fail "no Noon.app in $DMG"
 plist() { /usr/libexec/PlistBuddy -c "Print :$1" "$PLIST" 2>/dev/null || true; }
 VERSION="$(plist CFBundleShortVersionString)"
 BUILD="$(plist CFBundleVersion)"
@@ -53,8 +53,8 @@ PUBLIC_KEY="$(plist SUPublicEDKey)"
 hdiutil detach -quiet "$MOUNT"
 [ -n "$PUBLIC_KEY" ] || fail "the app has no SUPublicEDKey: put the public key into Resources/sparkle-public-key.txt and rebuild"
 
-DOWNLOAD_URL="${DOWNLOAD_URL:-https://github.com/docomoz/Murmur/releases/download/v$VERSION/Murmur.dmg}"
-RELEASE_PAGE="https://github.com/docomoz/Murmur/releases/tag/v$VERSION"
+DOWNLOAD_URL="${DOWNLOAD_URL:-https://github.com/docomoz/Noon/releases/download/v$VERSION/Noon.dmg}"
+RELEASE_PAGE="https://github.com/docomoz/Noon/releases/tag/v$VERSION"
 
 echo "▸ Signing $DMG ($VERSION, build $BUILD)…"
 KEY_ARGS=()
@@ -98,7 +98,7 @@ fi
 
 cat > "$TMP/item.xml" <<ITEM
     <item>
-      <title>Murmur $VERSION</title>
+      <title>Noon $VERSION</title>
       <pubDate>$(LC_ALL=C date -u "+%a, %d %b %Y %H:%M:%S +0000")</pubDate>
       <link>$RELEASE_PAGE</link>
       <sparkle:version>$BUILD</sparkle:version>
@@ -126,5 +126,5 @@ awk -v build="$BUILD" -v itemfile="$TMP/item.xml" '
 xmllint --noout "$TMP/appcast.xml" || fail "the result is not valid XML"
 cp "$TMP/appcast.xml" "$APPCAST"
 
-echo "✓ $APPCAST: Murmur $VERSION (build $BUILD) → $DOWNLOAD_URL"
+echo "✓ $APPCAST: Noon $VERSION (build $BUILD) → $DOWNLOAD_URL"
 echo "  Next: gh release create v$VERSION $DMG, then commit and push $APPCAST."

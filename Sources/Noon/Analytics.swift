@@ -34,7 +34,7 @@ enum Analytics {
     static func start(appID: String?) {
         guard !isLive, let appID, !appID.isEmpty, !MixStore.sandboxed else { return }
         let config = makeConfig(appID: appID)
-        if ProcessInfo.processInfo.environment["MURMUR_ANALYTICS_LOG"] == "1" {
+        if ProcessInfo.processInfo.environment["NOON_ANALYTICS_LOG"] == "1" {
             config.logHandler = LogHandler(logLevel: .debug) { level, message in
                 print("[TelemetryDeck] \(level): \(message)")
             }
@@ -57,7 +57,7 @@ enum Analytics {
         return config
     }
 
-    /// What the SDK will do while Murmur sits idle in the menu bar (checked by `--selftest`).
+    /// What the SDK will do while Noon sits idle in the menu bar (checked by `--selftest`).
     static func idleBehaviour(appID: String) -> (sessionStats: Bool, transmitInterval: TimeInterval) {
         let config = makeConfig(appID: appID)
         return (config.sessionStatsEnabled, config.transmitInterval)

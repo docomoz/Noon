@@ -54,7 +54,7 @@ final class Updater: NSObject {
 }
 
 #if !APPSTORE
-/// Murmur lives in the menu bar (`.accessory`, no Dock icon), so an update alert would easily get lost
+/// Noon lives in the menu bar (`.accessory`, no Dock icon), so an update alert would easily get lost
 /// behind other windows. While Sparkle shows an update, the app temporarily becomes a regular app:
 /// it gets a Dock icon (with a badge for scheduled checks) and shows up in ⌘Tab.
 /// This is Sparkle's recommended "gentle reminders" pattern for background apps.

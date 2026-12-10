@@ -1,17 +1,17 @@
 /* Russian for the App Intents (Shortcuts, Spotlight, Siri, Focus filter).
-   Keys are the English literals in Sources/Murmur/Intents.swift. The rest of the UI
+   Keys are the English literals in Sources/Noon/Intents.swift. The rest of the UI
    is translated in code with L("…", "…") and doesn't use this file. */
 
 /* Mix entity */
 "Mix" = "Микс";
 
 /* Errors */
-"Murmur hasn't started yet, please try again." = "Murmur ещё не запустился, попробуйте ещё раз.";
+"Noon hasn't started yet, please try again." = "Noon ещё не запустился, попробуйте ещё раз.";
 "This mix no longer exists." = "Такого микса больше нет.";
 
 /* Play a mix */
 "Play Mix" = "Включить микс";
-"Plays a built-in or saved Murmur mix." = "Включает готовый или сохранённый микс Murmur.";
+"Plays a built-in or saved Noon mix." = "Включает готовый или сохранённый микс Noon.";
 "Which mix?" = "Какой микс включить?";
 "Play mix ${mix}" = "Включить микс ${mix}";
 
@@ -41,13 +41,13 @@
 "Stops the Pomodoro timer; the sound stays as it is." = "Останавливает помодоро-таймер; звук остаётся как есть.";
 
 /* Volume */
-"Murmur Volume" = "Громкость Murmur";
-"Sets Murmur's overall volume." = "Устанавливает общую громкость Murmur.";
+"Noon Volume" = "Громкость Noon";
+"Sets Noon's overall volume." = "Устанавливает общую громкость Noon.";
 "Volume" = "Громкость";
-"Murmur volume: ${percent}" = "Громкость Murmur: ${percent}";
+"Noon volume: ${percent}" = "Громкость Noon: ${percent}";
 
 /* Focus filter */
-"Murmur Mix" = "Микс Murmur";
+"Noon Mix" = "Микс Noon";
 "Plays a mix when the Focus turns on." = "Включает микс, когда включается режим фокусирования.";
 "Pause when the Focus ends" = "Пауза, когда режим выключится";
 "No mix" = "Без микса";

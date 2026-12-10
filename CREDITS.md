@@ -5,7 +5,7 @@ Licenses: Pixabay Content License (https://pixabay.com/service/license-summary/)
 
 White noise and the heartbeat are synthesized by the app in real time.
 
-| Sound in Murmur    | Moodist file                    |
+| Sound in Noon      | Moodist file                    |
 |--------------------|---------------------------------|
 | Rain               | rain/light-rain.mp3             |
 | Thunderstorm       | rain/thunder.mp3                |

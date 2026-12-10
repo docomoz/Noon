@@ -1,16 +1,17 @@
 #!/bin/bash
-# Builds Murmur.app (universal: Apple Silicon + Intel) and Murmur.dmg into ./build
+# Builds Noon.app (universal: Apple Silicon + Intel) and Noon.dmg into ./build
 #
 # Without env vars the app is signed ad-hoc (Gatekeeper asks to allow it on first launch).
 # Release build, signed with Developer ID and notarized:
 #   DEVELOPER_ID="Developer ID Application: Maksim Berezkin (TEAMID)" \
-#   NOTARY_PROFILE=murmur-notary ./build.sh
+#   NOTARY_PROFILE=noon-notary ./build.sh
 # NOTARY_PROFILE is a keychain profile created once with `xcrun notarytool store-credentials`.
 #
 # Self-update (Sparkle 2, see HANDOFF.md §6): Sparkle.framework is always embedded; updates are switched on
 # when the EdDSA public key is known — SPARKLE_PUBLIC_KEY or the file Resources/sparkle-public-key.txt.
 # SPARKLE_FEED_URL overrides the appcast address (default: appcast.xml on the main branch on GitHub).
-# MURMUR_APPSTORE=1 (used by build-appstore.sh) compiles Sparkle out and stops before notarization and the DMG.
+# NOON_APPSTORE=1 (used by build-appstore.sh) compiles Sparkle out and stops before notarization and the DMG.
+# NOON_BUNDLE_ID overrides CFBundleIdentifier (and the bundle ID passed to the App Intents tools).
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -21,17 +22,18 @@ if [ -n "$NOTARY_PROFILE" ] && [ -z "$DEVELOPER_ID" ]; then
   exit 1
 fi
 
-APPSTORE="${MURMUR_APPSTORE:-}"
+APPSTORE="${NOON_APPSTORE:-${MURMUR_APPSTORE:-}}"
 if [ -n "$APPSTORE" ] && [ -n "$DEVELOPER_ID$NOTARY_PROFILE" ]; then
-  echo "✗ MURMUR_APPSTORE builds only with an ad-hoc signature (build-appstore.sh applies the App Store signature)" >&2
+  echo "✗ NOON_APPSTORE builds only with an ad-hoc signature (build-appstore.sh applies the App Store signature)" >&2
   exit 1
 fi
-# The DMG window is laid out by Finder, which can't tell two volumes named «Murmur» apart.
-if [ -z "$APPSTORE" ] && [ -d /Volumes/Murmur ]; then
-  echo "✗ A volume named "Murmur" is already mounted (a downloaded DMG?) — eject it: hdiutil detach /Volumes/Murmur" >&2
+# The DMG window is laid out by Finder, which can't tell two volumes named «Noon» apart.
+if [ -z "$APPSTORE" ] && [ -d /Volumes/Noon ]; then
+  echo "✗ A volume named "Noon" is already mounted (a downloaded DMG?) — eject it: hdiutil detach /Volumes/Noon" >&2
   exit 1
 fi
-SPARKLE_FEED_URL="${SPARKLE_FEED_URL:-https://raw.githubusercontent.com/docomoz/Murmur/main/appcast.xml}"
+BUNDLE_ID="${NOON_BUNDLE_ID:-app.noon.mac}"
+SPARKLE_FEED_URL="${SPARKLE_FEED_URL:-https://raw.githubusercontent.com/docomoz/Noon/main/appcast.xml}"
 SPARKLE_PUBLIC_KEY="${SPARKLE_PUBLIC_KEY:-$(cat Resources/sparkle-public-key.txt 2>/dev/null || true)}"
 SPARKLE_PUBLIC_KEY="$(printf '%s' "$SPARKLE_PUBLIC_KEY" | tr -d '[:space:]')"
 # Anonymous usage statistics (TelemetryDeck); the App ID isn't a secret, it ships in every copy.
@@ -40,7 +42,7 @@ TELEMETRYDECK_APP_ID="$(printf '%s' "$TELEMETRYDECK_APP_ID" | tr -d '[:space:]')
 
 VERSION="1.13"
 BUILD_NUMBER="15"   # CFBundleVersion — Sparkle compares it, so raise it with every release
-APP="build/Murmur.app"
+APP="build/Noon.app"
 
 SWIFT_FLAGS=()
 if [ -n "$APPSTORE" ]; then
@@ -60,7 +62,7 @@ CONST_VALUES=(-Xswiftc -emit-const-values -Xswiftc -const-gather-protocols-list 
 for arch in arm64 x86_64; do
   swift build -c release --triple "$arch-apple-macosx14.0" ${SWIFT_FLAGS[@]+"${SWIFT_FLAGS[@]}"} "${CONST_VALUES[@]}"
   BIN_PATH="$(swift build -c release --triple "$arch-apple-macosx14.0" ${SWIFT_FLAGS[@]+"${SWIFT_FLAGS[@]}"} "${CONST_VALUES[@]}" --show-bin-path)"
-  cp "$BIN_PATH/Murmur" "build/bin/Murmur-$arch"
+  cp "$BIN_PATH/Noon" "build/bin/Noon-$arch"
   # SwiftPM resource bundles of dependencies (TelemetryDeck's privacy manifest); architecture-neutral.
   if [ "$arch" = arm64 ]; then
     for bundle in "$BIN_PATH"/TelemetryDeck_*.bundle; do
@@ -70,7 +72,7 @@ for arch in arm64 x86_64; do
 done
 
 echo "▸ Assembling bundle…"
-lipo -create build/bin/Murmur-arm64 build/bin/Murmur-x86_64 -output "$APP/Contents/MacOS/Murmur"
+lipo -create build/bin/Noon-arm64 build/bin/Noon-x86_64 -output "$APP/Contents/MacOS/Noon"
 for bundle in build/bin/*.bundle; do
   if [ -d "$bundle" ]; then cp -R "$bundle" "$APP/Contents/Resources/"; fi
 done
@@ -87,7 +89,7 @@ if [ -z "$APPSTORE" ]; then
   # the rpath @executable_path/../Frameworks (Package.swift). ditto keeps the framework's symlinks.
   mkdir -p "$APP/Contents/Frameworks"
   ditto .build/artifacts/sparkle/Sparkle/Sparkle.xcframework/macos-arm64_x86_64/Sparkle.framework "$SPARKLE"
-  # Murmur isn't sandboxed, so Sparkle's XPC services are never used (Sparkle docs, "Sandboxing");
+  # Noon isn't sandboxed, so Sparkle's XPC services are never used (Sparkle docs, "Sandboxing");
   # headers are only for compiling against the framework.
   for dir in XPCServices Headers PrivateHeaders Modules; do
     rm -rf "${SPARKLE:?}/$dir" "${SPARKLE:?}/Versions/B/$dir"
@@ -109,10 +111,10 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>CFBundleName</key><string>Murmur</string>
-  <key>CFBundleDisplayName</key><string>Murmur</string>
-  <key>CFBundleIdentifier</key><string>app.murmur.mac</string>
-  <key>CFBundleExecutable</key><string>Murmur</string>
+  <key>CFBundleName</key><string>Noon</string>
+  <key>CFBundleDisplayName</key><string>Noon</string>
+  <key>CFBundleIdentifier</key><string>${BUNDLE_ID}</string>
+  <key>CFBundleExecutable</key><string>Noon</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>${VERSION}</string>
@@ -146,11 +148,11 @@ if ! xcrun --find appintentsmetadataprocessor >/dev/null 2>&1; then
   echo "✗ No appintentsmetadataprocessor: the full Xcode is required (xcode-select -s /Applications/Xcode.app)" >&2
   exit 1
 fi
-ls "$PWD"/Sources/Murmur/*.swift > build/intents/sources.txt
+ls "$PWD"/Sources/Noon/*.swift > build/intents/sources.txt
 # Release builds are whole-module: one file per module; only the app's module matters (dependencies
 # like TelemetryDeck get their own). Newest wins, in case an older build
 # layout left a stale copy somewhere in .build.
-find "$PWD/.build" -ipath '*release*' -path '*/Murmur.build/*' -path '*/arm64/*' -name '*.swiftconstvalues' -print0 \
+find "$PWD/.build" -ipath '*release*' -path '*/Noon.build/*' -path '*/arm64/*' -name '*.swiftconstvalues' -print0 \
   | xargs -0 ls -t 2>/dev/null | head -1 > build/intents/constvalues.txt || true
 if [ ! -s build/intents/constvalues.txt ]; then
   echo "✗ The compiler produced no .swiftconstvalues — nothing to build Metadata.appintents from" >&2
@@ -161,12 +163,12 @@ TOOLCHAIN_DIR=$(dirname "$(dirname "$(dirname "$(xcrun --find swiftc)")")")
 xcrun appintentsmetadataprocessor \
   --output "$APP/Contents/Resources" \
   --toolchain-dir "$TOOLCHAIN_DIR" \
-  --module-name Murmur \
+  --module-name Noon \
   --sdk-root "$(xcrun --sdk macosx --show-sdk-path)" \
   --xcode-version "$XCODE_BUILD" \
   --platform-family macOS \
   --deployment-target 14.0 \
-  --bundle-identifier app.murmur.mac \
+  --bundle-identifier "$BUNDLE_ID" \
   --target-triple arm64-apple-macosx14.0 \
   --source-file-list build/intents/sources.txt \
   --swift-const-vals-list build/intents/constvalues.txt \
@@ -177,7 +179,7 @@ xcrun appintentsmetadataprocessor \
 xcrun appintentsnltrainingprocessor \
   --infoplist-path "$APP/Contents/Info.plist" \
   --temp-dir-path build/intents/ssu \
-  --bundle-id app.murmur.mac \
+  --bundle-id "$BUNDLE_ID" \
   --product-path "$APP/Contents/Resources" \
   --extracted-metadata-path "$APP/Contents/Resources/Metadata.appintents" \
   --source-file Resources/Localization/ru.lproj/AppShortcuts.strings \
@@ -221,7 +223,7 @@ else
   sign_app --force --sign -
 fi
 codesign --verify --deep --strict "$APP"
-if [ -n "$DEVELOPER_ID" ] && ! "$APP/Contents/MacOS/Murmur" --selftest >/dev/null 2>&1; then
+if [ -n "$DEVELOPER_ID" ] && ! "$APP/Contents/MacOS/Noon" --selftest >/dev/null 2>&1; then
   # Catches a framework that dyld refuses under the hardened runtime before it reaches notarization.
   echo "✗ The signed app does not launch (--selftest); check the Sparkle.framework signature" >&2
   exit 1
@@ -234,9 +236,9 @@ fi
 
 if [ -n "$NOTARY_PROFILE" ]; then
   echo "▸ Notarizing app (usually 1–5 min)…"
-  ditto -c -k --keepParent "$APP" build/Murmur.zip
-  notarize build/Murmur.zip
-  rm build/Murmur.zip
+  ditto -c -k --keepParent "$APP" build/Noon.zip
+  notarize build/Noon.zip
+  rm build/Noon.zip
   xcrun stapler staple "$APP"
 fi
 
@@ -255,9 +257,9 @@ tiffutil -cathidpicheck build/dmg-bg.png build/dmg-bg@2x.png -out "$STAGE/.backg
 rm build/dmg-bg.png build/dmg-bg@2x.png
 
 # Finder stores the window layout in .DS_Store, so it's set on a writable image and then compressed.
-hdiutil create -volname "Murmur" -srcfolder "$STAGE" -fs HFS+ -format UDRW -ov build/Murmur-rw.dmg >/dev/null
+hdiutil create -volname "Noon" -srcfolder "$STAGE" -fs HFS+ -format UDRW -ov build/Noon-rw.dmg >/dev/null
 rm -rf "$STAGE"
-MOUNT=$(hdiutil attach build/Murmur-rw.dmg -readwrite -noverify -noautoopen | grep -o '/Volumes/.*$')
+MOUNT=$(hdiutil attach build/Noon-rw.dmg -readwrite -noverify -noautoopen | grep -o '/Volumes/.*$')
 osascript - "$MOUNT" $WIN_W $((WIN_H + TITLEBAR)) $APP_X $APPS_X $ICON_Y <<'APPLESCRIPT'
 on run {mountPath, winW, winH, appX, appsX, iconY}
   set {winW, winH, appX, appsX, iconY} to {winW as integer, winH as integer, appX as integer, appsX as integer, iconY as integer}
@@ -276,7 +278,7 @@ on run {mountPath, winW, winH, appX, appsX, iconY}
     set shows item info of opts to false
     set shows icon preview of opts to false
     set background picture of opts to file ".background:background.tiff" of dmg
-    set position of item "Murmur.app" of dmg to {appX, iconY}
+    set position of item "Noon.app" of dmg to {appX, iconY}
     set position of item "Applications" of dmg to {appsX, iconY}
     close w
     open dmg
@@ -293,18 +295,18 @@ cp "$APP/Contents/Resources/AppIcon.icns" "$MOUNT/.VolumeIcon.icns"
 SetFile -a C "$MOUNT"
 rm -rf "$MOUNT/.fseventsd"
 hdiutil detach "$MOUNT" -quiet
-hdiutil convert build/Murmur-rw.dmg -format UDZO -imagekey zlib-level=9 -ov -o build/Murmur.dmg >/dev/null
-rm build/Murmur-rw.dmg
+hdiutil convert build/Noon-rw.dmg -format UDZO -imagekey zlib-level=9 -ov -o build/Noon.dmg >/dev/null
+rm build/Noon-rw.dmg
 
 if [ -n "$DEVELOPER_ID" ]; then
-  codesign --force --timestamp --sign "$DEVELOPER_ID" build/Murmur.dmg
+  codesign --force --timestamp --sign "$DEVELOPER_ID" build/Noon.dmg
 fi
 if [ -n "$NOTARY_PROFILE" ]; then
   echo "▸ Notarizing DMG…"
-  notarize build/Murmur.dmg
-  xcrun stapler staple build/Murmur.dmg
+  notarize build/Noon.dmg
+  xcrun stapler staple build/Noon.dmg
   spctl --assess --type execute --verbose=2 "$APP"
-  spctl --assess --type open --context context:primary-signature --verbose=2 build/Murmur.dmg
+  spctl --assess --type open --context context:primary-signature --verbose=2 build/Noon.dmg
 fi
 
-echo "✓ Done: $(pwd)/build/Murmur.app and build/Murmur.dmg ($(du -h build/Murmur.dmg | cut -f1))"
+echo "✓ Done: $(pwd)/build/Noon.app and build/Noon.dmg ($(du -h build/Noon.dmg | cut -f1))"

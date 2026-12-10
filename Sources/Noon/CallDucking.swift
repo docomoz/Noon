@@ -10,7 +10,7 @@ import Foundation
 /// (`kAudioProcessPropertyIsRunningOutput`). A call both listens and speaks, so only an app that
 /// records *and* plays counts (`CallDetector`); a recorder alone (Plaud, dictation tools) doesn't.
 /// Device-level `kAudioDevicePropertyDeviceIsRunningSomewhere` can't be the signal: headsets and
-/// AirPods are one device for input and output, so Murmur's own playback would keep "the mic
+/// AirPods are one device for input and output, so Noon's own playback would keep "the mic
 /// device" running. Those device flags are only an extra wake-up to re-check the processes.
 ///
 /// Calls `onChange` on the main thread. All methods must be called on the main thread.
@@ -69,7 +69,7 @@ final class MicMonitor {
 
     // MARK: State
 
-    /// Everyone but Murmur that talks to the HAL, with what they are doing right now.
+    /// Everyone but Noon that talks to the HAL, with what they are doing right now.
     static func clients() -> [CallDetector.Client] {
         let me = getpid()
         return processes().compactMap { process in
@@ -87,7 +87,7 @@ final class MicMonitor {
         clients().filter(\.input).map { $0.bundleID.isEmpty ? "?" : $0.bundleID }
     }
 
-    /// Debug: the apps that would duck Murmur right now.
+    /// Debug: the apps that would duck Noon right now.
     static func callNames() -> [String] {
         CallDetector.callApps(clients(), me: Bundle.main.bundleIdentifier ?? "")
     }
@@ -137,7 +137,7 @@ final class MicMonitor {
         for process in Self.processes() {
             if let selectors = watched[process] {
                 wanted[process] = selectors
-            } else if Self.pid(of: process) != me { // Murmur's own play/pause isn't news.
+            } else if Self.pid(of: process) != me { // Noon's own play/pause isn't news.
                 wanted[process] = [kAudioProcessPropertyIsRunningInput, kAudioProcessPropertyIsRunningOutput]
             }
         }
@@ -292,7 +292,7 @@ final class MicMonitor {
 /// bundle IDs nest — one is the other plus `.something` — are treated as one app. Siblings that
 /// merely share a vendor prefix (`com.apple.VoiceMemos` and `com.apple.Music`) are not. Safari's
 /// WebRTC records and plays in the same `com.apple.WebKit.GPU` process. Recorders alone (Plaud,
-/// dictation tools) never duck, and Murmur itself never counts.
+/// dictation tools) never duck, and Noon itself never counts.
 enum CallDetector {
     struct Client {
         var bundleID: String
@@ -319,7 +319,7 @@ enum CallDetector {
     /// `--selftest`: returns failures (empty = all good).
     static func selfCheck() -> [String] {
         typealias C = Client
-        let me = "app.murmur.mac"
+        let me = "app.noon.mac"
         let cases: [(String, [Client], Bool)] = [
             ("nobody", [], false),
             ("Plaud records only", [C(bundleID: "ai.plaud.desktop.plaud", input: true, output: false)], false),
@@ -331,10 +331,10 @@ enum CallDetector {
                 C(bundleID: "kontur.talk.helper", input: false, output: true)], true),
             ("one process records and plays", [C(bundleID: "us.zoom.xos", input: true, output: true)], true),
             ("one process without a bundle ID records and plays", [C(bundleID: "", input: true, output: true)], true),
-            ("Murmur plays + Plaud records", [
+            ("Noon plays + Plaud records", [
                 C(bundleID: me, input: false, output: true),
                 C(bundleID: "ai.plaud.desktop.plaud", input: true, output: false)], false),
-            ("Murmur itself records and plays", [C(bundleID: me, input: true, output: true)], false),
+            ("Noon itself records and plays", [C(bundleID: me, input: true, output: true)], false),
             ("browser helper records + browser helper plays", [
                 C(bundleID: "com.google.Chrome.helper", input: true, output: false),
                 C(bundleID: "com.google.Chrome.helper", input: false, output: true),

@@ -666,8 +666,8 @@ enum MenuBuilder {
             })
             menu.addItem(.separator())
         }
-        menu.addItem(ActionMenuItem(L("О Murmur", "About Murmur")) { (NSApp.delegate as? AppDelegate)?.showAbout() })
-        menu.addItem(ActionMenuItem(L("Выйти из Murmur", "Quit Murmur")) { NSApp.terminate(nil) })
+        menu.addItem(ActionMenuItem(L("О Noon", "About Noon")) { (NSApp.delegate as? AppDelegate)?.showAbout() })
+        menu.addItem(ActionMenuItem(L("Выйти из Noon", "Quit Noon")) { NSApp.terminate(nil) })
         return menu
     }
 
@@ -727,7 +727,7 @@ struct AboutView: View {
                 .frame(width: 96, height: 96)
                 .shadow(color: .black.opacity(0.2), radius: 8, y: 4)
 
-            Text("Murmur")
+            Text("Noon")
                 .font(.system(size: 22, weight: .bold, design: .rounded))
                 .padding(.top, 10)
             Text(version)
@@ -735,7 +735,7 @@ struct AboutView: View {
                 .foregroundStyle(.secondary)
                 .padding(.top, 2)
 
-            Link("github.com/docomoz/Murmur", destination: URL(string: "https://github.com/docomoz/Murmur")!)
+            Link("github.com/docomoz/Noon", destination: URL(string: "https://github.com/docomoz/Noon")!)
                 .font(.system(size: 12))
                 .focusable(false)
                 .padding(.top, 8)

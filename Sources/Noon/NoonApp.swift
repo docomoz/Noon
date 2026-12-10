@@ -5,7 +5,7 @@ import SwiftUI
 
 /// Plain AppKit entry point: a SwiftUI `App` would insist on opening a window of its own.
 @main
-enum MurmurMain {
+enum NoonMain {
     @MainActor
     static func main() {
         let app = NSApplication.shared
@@ -72,8 +72,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
 
         Updater.shared.start()
-        // Siri / Spotlight phrases with a mix name ("Play Focus in Murmur") need the current list of mixes.
-        MurmurShortcuts.updateAppShortcutParameters()
+        // Siri / Spotlight phrases with a mix name ("Play Focus in Noon") need the current list of mixes.
+        NoonShortcuts.updateAppShortcutParameters()
 
         let firstLaunch = !UserDefaults.standard.bool(forKey: "launchedBefore")
         UserDefaults.standard.set(true, forKey: "launchedBefore")
@@ -98,7 +98,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     private func updateStatusItem() {
         guard let button = statusItem?.button else { return }
-        // While a call has Murmur ducked the bars stop swaying and settle low.
+        // While a call has Noon ducked the bars stop swaying and settle low.
         let hushed = store.isPlaying && !store.active.isEmpty && store.isDucked
         let playing = store.isPlaying && !store.active.isEmpty && !hushed
         if playing, iconTimer == nil {
@@ -236,7 +236,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                                   backing: .buffered, defer: false)
             window.titlebarAppearsTransparent = true
             window.titleVisibility = .hidden
-            window.title = L("О Murmur", "About Murmur")
+            window.title = L("О Noon", "About Noon")
             window.isMovableByWindowBackground = true
             window.isReleasedWhenClosed = false
             let hosting = NSHostingView(rootView: AboutView())
@@ -259,7 +259,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                                   backing: .buffered, defer: false)
             window.titlebarAppearsTransparent = true
             window.titleVisibility = .hidden
-            window.title = "Murmur"
+            window.title = "Noon"
             window.isMovableByWindowBackground = true
             window.isReleasedWhenClosed = false
             window.delegate = self
@@ -313,7 +313,7 @@ enum StatusIcon {
             return true
         }
         image.isTemplate = true
-        image.accessibilityDescription = "Murmur"
+        image.accessibilityDescription = "Noon"
         return image
     }
 }
@@ -422,7 +422,7 @@ enum GlassHost {
     }
 }
 
-/// `Murmur --selftest`: builds every loop and prints level and seam statistics.
+/// `Noon --selftest`: builds every loop and prints level and seam statistics.
 enum SelfTest {
     static var isRendering = false
     /// Set by checks that can fail outright; `--selftest` then exits with status 1.
@@ -465,6 +465,54 @@ enum SelfTest {
         if !checkAnalyticsWrapper() { failed = true }
         if !checkListening() { failed = true }
         if !checkEvents() { failed = true }
+        if !checkLegacyMigration() { failed = true }
+    }
+
+    /// One-time migration from `app.murmur.mac` into Noon's UserDefaults: copies saved settings once,
+    /// preserves anything already set in Noon, and doesn't re-import after the marker is written.
+    @MainActor
+    private static func checkLegacyMigration() -> Bool {
+        var failures: [String] = []
+        func expect(_ ok: Bool, _ what: String) { if !ok { failures.append(what) } }
+        let legacyDomain = "app.noon.selftest.legacy"
+        let targetDomain = "app.noon.selftest.target"
+        UserDefaults().removePersistentDomain(forName: legacyDomain)
+        UserDefaults().removePersistentDomain(forName: targetDomain)
+        defer {
+            UserDefaults().removePersistentDomain(forName: legacyDomain)
+            UserDefaults().removePersistentDomain(forName: targetDomain)
+        }
+
+        let mixes = [Mix(id: "u1", name: "Late Night", emoji: "🌙", levels: ["rain": 0.6, "vinyl": 0.3])]
+        let mixesData = try! JSONEncoder().encode(mixes)
+        UserDefaults().setPersistentDomain([
+            "active": ["rain", "cafe"],
+            "master": 0.65,
+            "theme": "dark",
+            "accent": "amber",
+            "userMixes": mixesData,
+            "launchedBefore": true,
+        ], forName: legacyDomain)
+
+        let target = UserDefaults(suiteName: targetDomain)!
+        target.set("light", forKey: "theme") // Existing Noon setting must win.
+
+        MixStore.migrateLegacySettings(from: legacyDomain, into: target)
+        expect(target.stringArray(forKey: "active") == ["rain", "cafe"], "active migrated")
+        expect(target.double(forKey: "master") == 0.65, "master migrated")
+        expect(target.string(forKey: "accent") == "amber", "accent migrated")
+        expect(target.data(forKey: "userMixes") == mixesData, "userMixes migrated")
+        expect(target.string(forKey: "theme") == "light", "existing theme preserved")
+        expect(target.object(forKey: "launchedBefore") == nil, "launchedBefore not copied")
+        expect(target.bool(forKey: "migratedFromMurmur"), "marker set")
+
+        // Second run must be a no-op even if the user later clears a migrated key.
+        target.removeObject(forKey: "accent")
+        MixStore.migrateLegacySettings(from: legacyDomain, into: target)
+        expect(target.object(forKey: "accent") == nil, "migration runs only once")
+
+        print("legacy migration: " + (failures.isEmpty ? "ok" : "FAIL " + failures.joined(separator: "; ")))
+        return failures.isEmpty
     }
 
     /// Mix, Pomodoro and launch events: exact names and parameters, no event from Pomodoro's own
@@ -578,7 +626,7 @@ enum SelfTest {
 
         // The store, on a controllable clock.
         MixStore.sandboxed = true
-        let suite = "app.murmur.selftest"
+        let suite = "app.noon.selftest"
         UserDefaults().removePersistentDomain(forName: suite)
         var now = t0
         var got: [AnalyticsSignal] = []
@@ -673,12 +721,12 @@ enum SelfTest {
         let resources = Bundle.main.resourceURL!
         guard let data = try? Data(contentsOf: resources.appendingPathComponent("Metadata.appintents/extract.actionsdata")),
               let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-            print("  FAIL no Metadata.appintents in the bundle (run from build/Murmur.app, built by build.sh)")
+            print("  FAIL no Metadata.appintents in the bundle (run from build/Noon.app, built by build.sh)")
             return false
         }
         let actions = (root["actions"] as? [String: Any] ?? [:]).keys.sorted()
         let expected = ["PlayMixIntent", "ShuffleIntent", "TogglePlaybackIntent", "PlayIntent", "PauseIntent", "StopIntent",
-                        "StartPomodoroIntent", "StopPomodoroIntent", "SetVolumeIntent", "MurmurFocusFilter"]
+                        "StartPomodoroIntent", "StopPomodoroIntent", "SetVolumeIntent", "NoonFocusFilter"]
         let missing = expected.filter { !actions.contains($0) }
         let shortcuts = (root["autoShortcuts"] as? [Any])?.count ?? 0
         let entities = (root["entities"] as? [String: Any] ?? [:]).keys.sorted()

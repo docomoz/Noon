@@ -128,7 +128,7 @@ final class MixStore: ObservableObject {
             updateCallWatch()
         }
     }
-    /// A call is going on (or just ended) and Murmur has stepped back. The saved volumes, the mix
+    /// A call is going on (or just ended) and Noon has stepped back. The saved volumes, the mix
     /// and play state are untouched — the duck is a separate gain on top of `master`.
     @Published private(set) var isDucked = false
 
@@ -169,7 +169,30 @@ final class MixStore: ObservableObject {
     static let pomodoroFadeOut: Double = 8
     static let pomodoroFadeIn: Double = 4
 
+    /// One-time migration of settings from the pre-rename DMG bundle (`app.murmur.mac`).
+    /// Runs before reading `defaults` in `init()` (no-op in test modes and in the App Store sandbox,
+    /// where another domain isn't readable anyway). Never overwrites keys that already exist in Noon.
+    static func migrateLegacySettings(from legacyDomain: String = "app.murmur.mac",
+                                      into target: UserDefaults = .standard) {
+        let marker = "migratedFromMurmur"
+        guard !target.bool(forKey: marker) else { return }
+        defer { target.set(true, forKey: marker) }
+        guard let legacy = UserDefaults().persistentDomain(forName: legacyDomain), !legacy.isEmpty else { return }
+        let keys = [
+            "active", "volumes", "master", "userMixes", "theme", "backdrop",
+            "accent", "livingMix", "pomodoroPlan", "duckDuringCalls",
+        ]
+        for key in keys where target.object(forKey: key) == nil {
+            if let value = legacy[key] { target.set(value, forKey: key) }
+        }
+    }
+
     init() {
+        #if !APPSTORE
+        if !Self.sandboxed {
+            Self.migrateLegacySettings(into: defaults)
+        }
+        #endif
         active = (defaults.stringArray(forKey: "active") ?? ["rain"]).filter { Sound.byID[$0] != nil }
         volumes = defaults.dictionary(forKey: "volumes") as? [String: Double] ?? [:]
         master = defaults.object(forKey: "master") as? Double ?? 0.8
@@ -497,10 +520,10 @@ final class MixStore: ObservableObject {
         Analytics.send("Mix.deleted")
     }
 
-    /// Lets Siri / Spotlight phrases like "Play <mix> in Murmur" learn about new and deleted mixes.
+    /// Lets Siri / Spotlight phrases like "Play <mix> in Noon" learn about new and deleted mixes.
     private func mixesChanged() {
         guard !Self.sandboxed else { return }
-        MurmurShortcuts.updateAppShortcutParameters()
+        NoonShortcuts.updateAppShortcutParameters()
     }
 
     var suggestedMixName: String {
@@ -678,7 +701,7 @@ final class MixStore: ObservableObject {
         do {
             if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
         } catch {
-            NSLog("Murmur: login item change failed: \(error)")
+            NSLog("Noon: login item change failed: \(error)")
         }
         launchAtLogin = SMAppService.mainApp.status == .enabled
     }
@@ -712,7 +735,7 @@ final class HotKey {
             Unmanaged<HotKey>.fromOpaque(userData).takeUnretainedValue().action()
             return noErr
         }, 1, &spec, Unmanaged.passUnretained(self).toOpaque(), &handler)
-        let id = EventHotKeyID(signature: OSType(0x4D52_4D52), id: 1)
+        let id = EventHotKeyID(signature: OSType(0x4E4F_4F4E), id: 1)
         RegisterEventHotKey(keyCode, modifiers, id, GetApplicationEventTarget(), 0, &ref)
     }
 

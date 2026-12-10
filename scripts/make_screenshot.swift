@@ -1,4 +1,4 @@
-// Frames a raw capture of the Murmur panel into a 2880×1800 Mac App Store screenshot.
+// Frames a raw capture of the Noon panel into a 2880×1800 Mac App Store screenshot.
 //
 //   swift scripts/make_screenshot.swift <panel.png> "<Title>" "<Subtitle>" <out.png>
 //

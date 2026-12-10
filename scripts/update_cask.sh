@@ -1,20 +1,20 @@
 #!/bin/bash
-# Updates the Homebrew cask (packaging/homebrew/murmur.rb) to a released version:
+# Updates the Homebrew cask (packaging/homebrew/noon.rb) to a released version:
 # rewrites `version` and `sha256`, checks the result with `brew style` and,
 # optionally, copies it into a local checkout of the tap repo.
 #
 #   scripts/update_cask.sh                      # version from build.sh, sha256 of the published GitHub asset
-#   scripts/update_cask.sh 1.11                 # explicit version
-#   scripts/update_cask.sh --local              # sha256 of build/Murmur.dmg (upload exactly this file!)
-#   scripts/update_cask.sh --tap ~/Projects/homebrew-tap   # also copy to <tap>/Casks/murmur.rb
+#   scripts/update_cask.sh 1.13                 # explicit version
+#   scripts/update_cask.sh --local              # sha256 of build/Noon.dmg (upload exactly this file!)
+#   scripts/update_cask.sh --tap ~/Projects/homebrew-tap   # also copy to <tap>/Casks/noon.rb
 #
 # Nothing is committed or pushed: the script prints the git commands for the tap.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-REPO="docomoz/Murmur"
-CASK="packaging/homebrew/murmur.rb"
-ASSET="Murmur.dmg"
+REPO="docomoz/Noon"
+CASK="packaging/homebrew/noon.rb"
+ASSET="Noon.dmg"
 
 version="" local_dmg=0 tap_dir=""
 while [ $# -gt 0 ]; do
@@ -68,11 +68,11 @@ echo "✓ $CASK → $version ($sha)"
 if [ -n "$tap_dir" ]; then
   [ -d "$tap_dir" ] || { echo "✗ Tap checkout not found: $tap_dir" >&2; exit 1; }
   mkdir -p "$tap_dir/Casks"
-  cp "$CASK" "$tap_dir/Casks/murmur.rb"
-  echo "✓ Copied to $tap_dir/Casks/murmur.rb"
+  cp "$CASK" "$tap_dir/Casks/noon.rb"
+  echo "✓ Copied to $tap_dir/Casks/noon.rb"
   # Inside a tap the file is checked as a cask (outside it, as a plain Ruby file).
   if command -v brew >/dev/null; then
-    brew style "$tap_dir/Casks/murmur.rb" || echo "⚠ brew style reported problems (see above)" >&2
+    brew style "$tap_dir/Casks/noon.rb" || echo "⚠ brew style reported problems (see above)" >&2
   fi
-  echo "  Next: cd \"$tap_dir\" && git add Casks/murmur.rb && git commit -m \"murmur $version\" && git push"
+  echo "  Next: cd \"$tap_dir\" && git add Casks/noon.rb && git commit -m \"noon $version\" && git push"
 fi
