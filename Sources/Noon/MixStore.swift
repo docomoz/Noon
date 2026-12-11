@@ -513,6 +513,9 @@ final class MixStore: ObservableObject {
     /// Snapshot-only: show sample saved mixes without touching the user's data.
     func previewUserMixes(_ mixes: [Mix]) { userMixes = mixes }
 
+    /// Snapshot-only: show the Quiet During Calls indicator in the footer.
+    func previewDucked(_ on: Bool) { isDucked = on }
+
     func delete(_ mix: Mix) {
         userMixes.removeAll { $0.id == mix.id }
         persist()

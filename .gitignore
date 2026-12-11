@@ -14,3 +14,6 @@ preview-dark.png
 .claude/worktrees/
 # Exported Sparkle EdDSA private keys (generate_keys -x) must never be committed
 *.key
+
+# Generated Mac App Store screenshots (reproducible via scripts/make_all_screenshots.sh)
+AppStore/screenshots/

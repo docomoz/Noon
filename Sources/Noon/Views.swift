@@ -78,6 +78,8 @@ struct ContentView: View {
     @EnvironmentObject private var store: MixStore
     /// Shown as a standalone window (traffic lights at the top-left) instead of the menu bar panel.
     var inWindow = false
+    /// Snapshot-only: render a clipped window of sounds (like a real 420 pt scroll viewport).
+    var renderSlice: Range<Int>? = nil
 
     var body: some View {
         VStack(spacing: 0) {
@@ -92,9 +94,15 @@ struct ContentView: View {
             Divider().opacity(0.5).padding(.horizontal, 14)
 
             if SelfTest.isRendering {
-                list
+                if let slice = renderSlice {
+                    list(Array(Sound.all[slice]))
+                        .frame(height: 420, alignment: .top)
+                        .clipped()
+                } else {
+                    list(Sound.all)
+                }
             } else {
-                ScrollView(showsIndicators: false) { list }
+                ScrollView(showsIndicators: false) { list(Sound.all) }
                     .frame(height: 420)
             }
 
@@ -109,9 +117,9 @@ struct ContentView: View {
         .focusEffectDisabled()
     }
 
-    private var list: some View {
+    private func list(_ sounds: [Sound]) -> some View {
         LazyVStack(spacing: 0) {
-            ForEach(Sound.all) { sound in
+            ForEach(sounds) { sound in
                 SoundRow(sound: sound)
             }
         }
@@ -735,10 +743,16 @@ struct AboutView: View {
                 .foregroundStyle(.secondary)
                 .padding(.top, 2)
 
-            Link("github.com/docomoz/Noon", destination: URL(string: "https://github.com/docomoz/Noon")!)
-                .font(.system(size: 12))
-                .focusable(false)
-                .padding(.top, 8)
+            Group {
+                if SelfTest.isRendering {
+                    Text("github.com/docomoz/Noon").foregroundStyle(Theme.link)
+                } else {
+                    Link("github.com/docomoz/Noon", destination: URL(string: "https://github.com/docomoz/Noon")!)
+                }
+            }
+            .font(.system(size: 12))
+            .focusable(false)
+            .padding(.top, 8)
 
             Text(L("Звуки природы для фокуса и сна\nпрямо в строке меню. ⌃⌥P — пауза\nиз любого приложения.",
                     "Nature sounds for focus and sleep\nright in your menu bar. ⌃⌥P pauses\nfrom any app."))

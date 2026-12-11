@@ -17,6 +17,10 @@ enum NoonMain {
             SelfTest.snapshot(to: CommandLine.arguments[i + 1])
             exit(0)
         }
+        if let i = CommandLine.arguments.firstIndex(of: "--appstore-shots"), i + 1 < CommandLine.arguments.count {
+            SelfTest.appStoreShots(to: CommandLine.arguments[i + 1])
+            exit(0)
+        }
         if CommandLine.arguments.contains("--playtest") {
             SelfTest.playtest()
         }
@@ -1096,6 +1100,92 @@ enum SelfTest {
         renderPanel("-pomodoro", schemes: [.light])
         store.skipPomodoroPhase()
         renderPanel("-pomodoro-break", schemes: [.dark])
+    }
+
+    /// Renders 5 high-res (3×) floating panel shots on transparent backgrounds for Mac App Store framing,
+    /// plus a clean panel shot (`panel-readme.png`) and About window (`about.png`).
+    @MainActor
+    static func appStoreShots(to dir: String) {
+        isRendering = true
+        MixStore.sandboxed = true
+        let fm = FileManager.default
+        try? fm.createDirectory(atPath: dir, withIntermediateDirectories: true)
+
+        func makeStore() -> MixStore {
+            let store = MixStore()
+            store.cuesEnabled = false
+            store.backdrop = .mix
+            store.previewUserMixes([
+                Mix(id: "u1", name: L("Вечерний", "Evening"), emoji: "🌙", levels: ["rain": 0.55, "vinyl": 0.3]),
+                Mix(id: "u2", name: L("Глубина", "Deep"), emoji: "🫧", levels: ["whale": 0.65, "underwater": 0.4]),
+            ])
+            return store
+        }
+
+        func save(_ view: some View, to name: String, scale: CGFloat = 3) {
+            let renderer = ImageRenderer(content: view)
+            renderer.scale = scale
+            guard let image = renderer.cgImage else { return }
+            let rep = NSBitmapImageRep(cgImage: image)
+            try? rep.representation(using: .png, properties: [:])?
+                .write(to: URL(fileURLWithPath: "\(dir)/\(name)"))
+        }
+
+        func panelCard(_ store: MixStore, scheme: ColorScheme, slice: Range<Int>) -> some View {
+            let base = scheme == .dark ? Color(hex: 0x1A1B22).opacity(0.92) : Color(hex: 0xF7F8FB).opacity(0.94)
+            let rim = scheme == .dark ? Color.white.opacity(0.18) : Color.white.opacity(0.75)
+            return ContentView(renderSlice: slice)
+                .environmentObject(store)
+                .background(base)
+                .clipShape(RoundedRectangle(cornerRadius: GlassHost.panelRadius, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: GlassHost.panelRadius, style: .continuous)
+                        .strokeBorder(rim, lineWidth: 1)
+                )
+                .shadow(color: .black.opacity(scheme == .dark ? 0.52 : 0.24), radius: 28, y: 14)
+                .padding(56)
+                .environment(\.colorScheme, scheme)
+        }
+
+        // 01: Rainy Café (dark, emerald accent) — hero shot
+        let s1 = makeStore()
+        s1.accent = .emerald
+        s1.apply(Mix.presets[0])
+        save(panelCard(s1, scheme: .dark, slice: 0..<10), to: "panel-01.png")
+        save(panelCard(s1, scheme: .dark, slice: 0..<10), to: "panel-readme.png", scale: 2)
+
+        // 02: Deep / Whales + Underwater (dark, lavender accent) — scrolled to water/nature
+        let s2 = makeStore()
+        s2.accent = .lavender
+        s2.apply(Mix(id: "u2", name: L("Глубина", "Deep"), emoji: "🫧", levels: ["waves": 0.35, "underwater": 0.45, "whale": 0.72]))
+        save(panelCard(s2, scheme: .dark, slice: 2..<12), to: "panel-02.png")
+
+        // 03: Quiet During Calls (light, coral accent, mic indicator active in footer)
+        let s3 = makeStore()
+        s3.accent = .coral
+        s3.apply(Mix.presets[1])
+        s3.previewDucked(true)
+        save(panelCard(s3, scheme: .light, slice: 0..<10), to: "panel-03.png")
+
+        // 04: Pomodoro Focus (dark, amber accent, campfire mix + 24:13 countdown)
+        let s4 = makeStore()
+        s4.accent = .amber
+        s4.apply(Mix.presets[2])
+        let fixedNow = Date(timeIntervalSinceReferenceDate: 800_000_000)
+        s4.clock = { fixedNow }
+        s4.startPomodoro(minutes: 25)
+        s4.clock = { fixedNow + 47 }
+        s4.tickPomodoro()
+        save(panelCard(s4, scheme: .dark, slice: 4..<14), to: "panel-04.png")
+
+        // 05: Light Liquid Glass + Library mix + custom presets (light, rose accent)
+        let s5 = makeStore()
+        s5.accent = .rose
+        s5.apply(Mix.presets[6])
+        save(panelCard(s5, scheme: .light, slice: 10..<20), to: "panel-05.png")
+
+        // About window
+        save(AboutView().background(Color(nsColor: .windowBackgroundColor)), to: "about.png", scale: 2)
     }
 
     /// Plays every preset through the real engine for a moment and reports the output level.
