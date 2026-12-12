@@ -28,11 +28,7 @@ Or with Homebrew:
 brew install --cask docomoz/tap/noon
 ```
 
-Until a release is signed with Developer ID and notarized, macOS asks for confirmation on first launch: System Settings → Privacy & Security → Open Anyway. Or:
-
-```bash
-xattr -dr com.apple.quarantine /Applications/Noon.app
-```
+Releases are signed with Developer ID and notarized by Apple.
 
 A waveform icon appears in the menu bar. If you can't see it (for example, it's hidden behind the notch), launching Noon again opens the mixer as a regular window.
 

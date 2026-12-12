@@ -7,6 +7,21 @@
     <link>https://github.com/docomoz/Noon</link>
     <language>en</language>
     <item>
+      <title>Noon 1.13</title>
+      <pubDate>Sat, 12 Dec 2026 18:01:02 +0000</pubDate>
+      <link>https://github.com/docomoz/Noon/releases/tag/v1.13</link>
+      <sparkle:version>16</sparkle:version>
+      <sparkle:shortVersionString>1.13</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <description xml:lang="en" sparkle:format="markdown"><![CDATA[- **Murmur is now Noon.** Same menu bar ambient-sound mixer with a new name. Your existing mixes, volumes, theme and preferences migrate automatically on first launch.
+- **Signed and notarized with Developer ID.** No more Gatekeeper warning on first launch — drag Noon to Applications and open it right away.
+- **Anonymous usage statistics.** Noon sends anonymous usage statistics (which features and sounds are used and for how long) via TelemetryDeck — nothing personal, no mix names, no accounts, no ads or tracking. Details are in the [privacy policy](https://github.com/docomoz/Noon/blob/main/AppStore/PRIVACY.md).]]></description>
+      <description xml:lang="ru" sparkle:format="markdown"><![CDATA[- **Murmur теперь называется Noon.** Тот же микшер фоновых звуков в строке меню под новым именем. Все прежние миксы, громкости, тема и настройки переносятся автоматически при первом запуске.
+- **Подпись Developer ID и нотаризация Apple.** При первом запуске больше нет предупреждения Gatekeeper — перетащите Noon в «Программы» и сразу открывайте.
+- **Анонимная статистика использования.** Noon отправляет анонимную статистику (какие функции и звуки используются и сколько времени) через TelemetryDeck — ничего личного, без названий миксов, без аккаунтов, рекламы и трекинга. Подробности — в [политике конфиденциальности](https://github.com/docomoz/Noon/blob/main/AppStore/PRIVACY.md).]]></description>
+      <enclosure url="https://github.com/docomoz/Noon/releases/download/v1.13/Noon.dmg" length="40586558" type="application/octet-stream" sparkle:edSignature="O0mTxxKt3C3QUw7O97lDfFBAhZnm5DUhyvOQMM0O4Kr0IIFTkP3AlVFgfGySIr4fYL0z8VDJLDElIGLsjcDJCA=="/>
+    </item>
+    <item>
       <title>Murmur 1.13</title>
       <pubDate>Thu, 15 Oct 2026 06:00:56 +0000</pubDate>
       <link>https://github.com/docomoz/Murmur/releases/tag/v1.13</link>
