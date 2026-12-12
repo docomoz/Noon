@@ -41,7 +41,7 @@ TELEMETRYDECK_APP_ID="${TELEMETRYDECK_APP_ID:-$(cat Resources/telemetrydeck-app-
 TELEMETRYDECK_APP_ID="$(printf '%s' "$TELEMETRYDECK_APP_ID" | tr -d '[:space:]')"
 
 VERSION="1.13"
-BUILD_NUMBER="15"   # CFBundleVersion — Sparkle compares it, so raise it with every release
+BUILD_NUMBER="16"   # CFBundleVersion — Sparkle compares it, so raise it with every release
 APP="build/Noon.app"
 
 SWIFT_FLAGS=()
@@ -213,6 +213,9 @@ sign_app() {
   fi
   codesign "$@" "$APP"
 }
+
+# Clear extended attributes (e.g. com.apple.quarantine) before signing.
+xattr -cr "$APP" 2>/dev/null || true
 
 if [ -n "$DEVELOPER_ID" ]; then
   echo "▸ Signing (Developer ID, hardened runtime)…"

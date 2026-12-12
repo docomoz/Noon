@@ -117,6 +117,7 @@ cp AppStore/Noon.entitlements "$ENTITLEMENTS"
 
 if [ -z "$APP_IDENTITY" ]; then
   echo "▸ Signing ad-hoc with the sandbox (local test only)…"
+  xattr -cr "$APP" 2>/dev/null || true
   codesign --force --sign - --entitlements "$ENTITLEMENTS" "$APP"
   codesign -d --entitlements - "$APP" 2>/dev/null | grep -q app-sandbox
   echo "✓ Sandboxed test build: $(pwd)/$APP"
@@ -136,6 +137,14 @@ fi
 cp "$PROFILE" "$APP/Contents/embedded.provisionprofile"
 plist_set "$ENTITLEMENTS" com.apple.application-identifier string "$APP_ID"
 plist_set "$ENTITLEMENTS" com.apple.developer.team-identifier string "$TEAM_ID"
+
+# Strip extended attributes (especially com.apple.quarantine from copied assets/profiles,
+# which App Store validation rejects with ITMS-91109).
+xattr -cr "$APP" 2>/dev/null || true
+if xattr -lr "$APP" 2>/dev/null | grep -q 'com\.apple\.quarantine'; then
+  echo "✗ com.apple.quarantine is still present inside $APP" >&2
+  exit 1
+fi
 
 echo "▸ Signing for the App Store…"
 codesign --force --options runtime --timestamp --sign "$APP_IDENTITY" --entitlements "$ENTITLEMENTS" "$APP"
