@@ -1134,6 +1134,7 @@ enum SelfTest {
         func panelCard(_ store: MixStore, scheme: ColorScheme, slice: Range<Int>) -> some View {
             let base = scheme == .dark ? Color(hex: 0x1A1B22).opacity(0.92) : Color(hex: 0xF7F8FB).opacity(0.94)
             let rim = scheme == .dark ? Color.white.opacity(0.18) : Color.white.opacity(0.75)
+            let outerRim = scheme == .dark ? Color.clear : Color.black.opacity(0.08)
             return ContentView(renderSlice: slice)
                 .environmentObject(store)
                 .background(base)
@@ -1142,8 +1143,12 @@ enum SelfTest {
                     RoundedRectangle(cornerRadius: GlassHost.panelRadius, style: .continuous)
                         .strokeBorder(rim, lineWidth: 1)
                 )
-                .shadow(color: .black.opacity(scheme == .dark ? 0.52 : 0.24), radius: 28, y: 14)
-                .padding(56)
+                .overlay(
+                    RoundedRectangle(cornerRadius: GlassHost.panelRadius, style: .continuous)
+                        .stroke(outerRim, lineWidth: 0.75)
+                )
+                .shadow(color: .black.opacity(scheme == .dark ? 0.44 : 0.20), radius: 24, y: 12)
+                .padding(EdgeInsets(top: 72, leading: 88, bottom: 100, trailing: 88))
                 .environment(\.colorScheme, scheme)
         }
 
@@ -1151,21 +1156,20 @@ enum SelfTest {
         let s1 = makeStore()
         s1.accent = .emerald
         s1.apply(Mix.presets[0])
-        save(panelCard(s1, scheme: .dark, slice: 0..<10), to: "panel-01.png")
-        save(panelCard(s1, scheme: .dark, slice: 0..<10), to: "panel-readme.png", scale: 2)
+        save(panelCard(s1, scheme: .dark, slice: 0..<9), to: "panel-01.png")
 
         // 02: Deep / Whales + Underwater (dark, lavender accent) — scrolled to water/nature
         let s2 = makeStore()
         s2.accent = .lavender
         s2.apply(Mix(id: "u2", name: L("Глубина", "Deep"), emoji: "🫧", levels: ["waves": 0.35, "underwater": 0.45, "whale": 0.72]))
-        save(panelCard(s2, scheme: .dark, slice: 2..<12), to: "panel-02.png")
+        save(panelCard(s2, scheme: .dark, slice: 2..<11), to: "panel-02.png")
 
         // 03: Quiet During Calls (light, coral accent, mic indicator active in footer)
         let s3 = makeStore()
         s3.accent = .coral
         s3.apply(Mix.presets[1])
         s3.previewDucked(true)
-        save(panelCard(s3, scheme: .light, slice: 0..<10), to: "panel-03.png")
+        save(panelCard(s3, scheme: .light, slice: 0..<9), to: "panel-03.png")
 
         // 04: Pomodoro Focus (dark, amber accent, campfire mix + 24:13 countdown)
         let s4 = makeStore()
@@ -1176,13 +1180,40 @@ enum SelfTest {
         s4.startPomodoro(minutes: 25)
         s4.clock = { fixedNow + 47 }
         s4.tickPomodoro()
-        save(panelCard(s4, scheme: .dark, slice: 4..<14), to: "panel-04.png")
+        save(panelCard(s4, scheme: .dark, slice: 4..<13), to: "panel-04.png")
 
         // 05: Light Liquid Glass + Library mix + custom presets (light, rose accent)
         let s5 = makeStore()
         s5.accent = .rose
         s5.apply(Mix.presets[6])
-        save(panelCard(s5, scheme: .light, slice: 10..<20), to: "panel-05.png")
+        save(panelCard(s5, scheme: .light, slice: 10..<19), to: "panel-05.png")
+
+        // Clean README showcase panels: 5-tile default preset strip (nothing clipped) and 9 full sound rows.
+        func makeReadmeStore() -> MixStore {
+            let store = MixStore()
+            store.cuesEnabled = false
+            store.backdrop = .mix
+            store.previewUserMixes([])
+            return store
+        }
+
+        // README Light: Campfire mix (0..<9, 3 active sliders, warm sand accent)
+        let rLight = makeReadmeStore()
+        rLight.accent = .sand
+        rLight.apply(Mix.presets[2])
+        save(panelCard(rLight, scheme: .light, slice: 0..<9), to: "panel-readme-light-3x.png", scale: 3)
+        save(panelCard(rLight, scheme: .light, slice: 0..<9), to: "panel-readme-light.png", scale: 2)
+
+        // README Dark: Rainy Café mix (10..<19, Street + Café + Vinyl active, emerald accent + Pomodoro 24:13)
+        let rDark = makeReadmeStore()
+        rDark.accent = .emerald
+        rDark.apply(Mix.presets[0])
+        rDark.clock = { fixedNow }
+        rDark.startPomodoro(minutes: 25)
+        rDark.clock = { fixedNow + 47 }
+        rDark.tickPomodoro()
+        save(panelCard(rDark, scheme: .dark, slice: 10..<19), to: "panel-readme-dark-3x.png", scale: 3)
+        save(panelCard(rDark, scheme: .dark, slice: 10..<19), to: "panel-readme-dark.png", scale: 2)
 
         // About window
         save(AboutView().background(Color(nsColor: .windowBackgroundColor)), to: "about.png", scale: 2)

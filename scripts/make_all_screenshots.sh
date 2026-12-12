@@ -71,8 +71,13 @@ swift scripts/make_screenshot.swift "$TMP/ru/panel-05.png" \
   "12 акцентов, фильтры фокусирования, Siri и «Быстрые команды» прямо из коробки." \
   AppStore/screenshots/ru/05-native.png studio
 
-echo "▸ Updating English README previews…"
-cp "$TMP/en/panel-readme.png" preview-top.png
+echo "▸ Updating English README previews & hero banners…"
+mkdir -p docs/images
+swift scripts/make_readme_hero.swift "$TMP/en/panel-readme-light-3x.png" "$TMP/en/panel-readme-dark-3x.png" \
+  site/assets/dawn.webp docs/images/hero-light.png light
+swift scripts/make_readme_hero.swift "$TMP/en/panel-readme-light-3x.png" "$TMP/en/panel-readme-dark-3x.png" \
+  site/assets/dusk.webp docs/images/hero-dark.png dark
+cp "$TMP/en/panel-readme-dark.png" preview-top.png
 cp "$TMP/en/about.png" preview-about.png
 rm -rf "$TMP"
-echo "✓ Done: 5 EN + 5 RU screenshots in AppStore/screenshots/ and updated preview-top.png"
+echo "✓ Done: 5 EN + 5 RU screenshots in AppStore/screenshots/ and updated README hero banners in docs/images/"
