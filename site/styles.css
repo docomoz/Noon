@@ -278,9 +278,12 @@ h1 em { display: block; }
 .listen svg { width: 17px; height: 17px; margin-top: -1px; }
 .listen:hover { background: color-mix(in srgb, var(--wash) 150%, transparent); color: var(--accent); }
 .intro .requirements {
+  max-width: 34em;
   color: color-mix(in srgb, var(--ink) 68%, transparent);
   font-size: 13px;
+  line-height: 1.5;
   letter-spacing: -.006em;
+  text-wrap: pretty;
 }
 .explore {
   position: absolute;
@@ -1126,6 +1129,7 @@ code { user-select: all; font: 13px/1.6 ui-monospace, Menlo, Consolas, monospace
     min-height: 0;
   }
   .intro { width: 100%; text-align: center; }
+  .intro .requirements { margin-inline: auto; }
   h1 { font-size: clamp(58px, 12.2vw, 76px); }
   .intro > p:not(.requirements) { font-size: 17px; margin: 18px auto 0; }
   .actions { justify-content: center; margin-block: 24px 12px; }

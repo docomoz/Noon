@@ -15,7 +15,7 @@ const copy = {
   ending: "в поток",
   lead: "21 живой фоновый звук, свои миксы и встроенный Pomodoro-таймер — слушайте прямо здесь или держите Noon в строке меню Mac",
   getMac: "Скачать для Mac",
-  requirements: "Работает прямо в браузере — бесплатное приложение для macOS 14+",
+  requirements: "Бесплатно в браузере и для macOS 14+ — альтернатива Noisli, Endel, Dark Noise, Portal и Brain.fm без подписок",
   living: "Живой микс",
   filterAll: "Все 21",
   clearMix: "Сбросить",
@@ -465,8 +465,8 @@ function applyLanguage() {
   const ru = root.lang === "ru";
   for (const entry of translations) entry.element.textContent = ru ? entry.ru : entry.en;
   $('meta[name="description"]').content = L(
-    "21 живой фоновый звук, свои миксы и встроенный Pomodoro-таймер — слушайте прямо в браузере или установите приложение для Mac",
-    "21 living ambient sounds, custom mixes and a built-in Pomodoro timer — listen right in your browser or install the free Mac menu bar app"
+    "21 живой фоновый звук, свои миксы и Pomodoro-таймер — бесплатная альтернатива Noisli, Endel, Dark Noise, Portal и Brain.fm без подписок в браузере и строке меню Mac",
+    "21 living ambient sounds, custom mixes and a built-in Pomodoro timer — a free, no-subscription alternative to Noisli, Endel, Dark Noise, Portal & Brain.fm in your browser and macOS menu bar"
   );
   for (const button of $("#languages").children) {
     if (button.dataset.lang) button.setAttribute("aria-pressed", button.dataset.lang === root.lang);
