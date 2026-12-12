@@ -6,12 +6,16 @@
 
 <p align="center">
   <strong>Settle into deep flow.</strong><br>
-  Living ambient sounds and a built-in Pomodoro timer in your Mac’s menu bar —<br>
+  21 living ambient sounds, custom mixes, and a built-in Pomodoro timer in your browser and macOS menu bar —<br>
   to quiet distractions and stay productive.
 </p>
 
 <p align="center">
-  <a href="https://docomoz.github.io/Noon/"><strong>Try the live mixer</strong></a>
+  <sub>A free, no-subscription alternative to Noisli, Endel, Dark Noise, Portal &amp; Brain.fm</sub>
+</p>
+
+<p align="center">
+  <a href="https://docomoz.github.io/Noon/"><strong>Open Web App</strong></a>
   &nbsp;·&nbsp;
   <a href="https://github.com/docomoz/Noon/releases/latest/download/Noon.dmg">Download for Mac</a>
   &nbsp;·&nbsp;
@@ -31,7 +35,7 @@
 </p>
 
 <p align="center">
-  <sub>Light and dark appearance in the menu bar · <a href="https://docomoz.github.io/Noon/">Listen in your browser at docomoz.github.io/Noon</a></sub>
+  <sub>Light and dark appearance in the macOS menu bar · <a href="https://docomoz.github.io/Noon/">Listen right in your browser at docomoz.github.io/Noon</a></sub>
 </p>
 
 ## Built for deep work
