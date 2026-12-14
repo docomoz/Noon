@@ -21,7 +21,6 @@
   <script>
     try {
       if (localStorage.getItem("noon_theme") === "dark") document.documentElement.dataset.theme = "dark"
-      if (localStorage.getItem("noon_lang") === "ru") document.documentElement.lang = "ru"
     } catch {}
   </script>
   <link rel="stylesheet" href="styles.css">
@@ -77,10 +76,6 @@
     <symbol id="muted" viewBox="0 0 24 24">
       <path d="M2 9h4l5-4v14l-5-4H2Z" fill="currentColor"/><path d="m16 10 5 5m0-5-5 5"/>
     </symbol>
-    <symbol id="down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
-    <symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
-    <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
-    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2.5"/><path d="M5 16a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2"/></symbol>
   </svg>
 
   <header id="masthead">
@@ -89,19 +84,12 @@
         <svg aria-hidden="true"><use href="#waveform"/></svg>Noon
       </a>
       <nav id="navigation" aria-label="Main">
-        <a href="#sounds" data-copy="sounds">Live mix</a>
-        <a href="#features" data-copy="features">Mac app</a>
-        <a href="#download" data-copy="download">Download</a>
+        <a href="https://github.com/docomoz/Noon" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/docomoz/Noon/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/docomoz/Noon/blob/main/AppStore/PRIVACY.md" target="_blank" rel="noopener">Privacy</a>
+        <a href="https://github.com/docomoz/Noon/blob/main/CREDITS.md" target="_blank" rel="noopener">Credits</a>
       </nav>
       <div class="tools">
-        <button id="barPlay" class="icon-button" hidden aria-label="Pause">
-          <svg aria-hidden="true"><use href="#pause"/></svg>
-        </button>
-        <div id="languages" role="group" aria-label="Language">
-          <button lang="en" data-lang="en" aria-pressed="true" aria-label="English">EN</button>
-          <span aria-hidden="true">/</span>
-          <button lang="ru" data-lang="ru" aria-pressed="false" aria-label="Русский">RU</button>
-        </div>
         <button class="icon-button" id="themeToggle" aria-label="Switch to dark mode">
           <svg aria-hidden="true"><use href="#moon"/></svg>
         </button>
@@ -118,19 +106,19 @@
         <div class="landscape" aria-hidden="true"></div>
         <div class="aura" aria-hidden="true"></div>
         <div class="intro">
-          <h1 id="headline"><span data-copy="opening">Settle into</span> <em data-copy="ending">deep flow</em></h1>
-          <p data-copy="lead">21 living ambient sounds, custom mixes and a built-in Pomodoro timer — listen right here or keep Noon in your Mac’s menu bar</p>
+          <h1 id="headline"><span>Settle into</span> <em>deep flow</em></h1>
+          <p>21 living ambient sounds, custom mixes and a built-in Pomodoro timer — listen right here or keep Noon in your Mac’s menu bar</p>
           <div class="actions">
             <button id="heroListenBtn" class="primary">
               <svg aria-hidden="true"><use href="#play"/></svg>
               <span>Listen now</span>
             </button>
-            <a class="listen" href="https://github.com/docomoz/Noon/releases/download/v1.13/Noon.dmg">
+            <a class="listen" href="https://apps.apple.com/app/id6846480526" target="_blank" rel="noopener">
               <svg aria-hidden="true"><use href="#apple"/></svg>
-              <span data-copy="getMac">Download for Mac</span>
+              <span>Download for Mac</span>
             </a>
           </div>
-          <p class="requirements" data-copy="requirements">Free in your browser and for macOS 14+ — a no-subscription alternative to Noisli, Endel, Dark Noise, Portal &amp; Brain.fm</p>
+          <p class="requirements">Free in your browser and for macOS 14+ — a no-subscription alternative to Noisli, Endel, Dark Noise, Portal &amp; Brain.fm</p>
         </div>
 
         <section class="player" id="mixerShell" aria-label="Noon web mixer">
@@ -172,10 +160,10 @@
 
           <div class="list-bar">
             <div class="list-tabs" role="tablist" aria-label="Sound filter">
-              <button id="filterAllBtn" role="tab" aria-selected="true" data-copy="filterAll">All 21</button>
-              <button id="filterActiveBtn" role="tab" aria-selected="false">Active (3)</button>
+              <button id="filterAllBtn" role="tab" aria-selected="true">All 21</button>
+              <button id="filterActiveBtn" role="tab" aria-selected="false">Active (4)</button>
             </div>
-            <button id="clearMixBtn" class="text-btn" data-copy="clearMix">Reset</button>
+            <button id="clearMixBtn" class="text-btn">Reset</button>
           </div>
 
           <div id="soundsList" class="sounds-scroll"></div>
@@ -184,10 +172,10 @@
             <div id="pomoIdle" class="pomo-row">
               <span class="pomo-label">
                 <svg aria-hidden="true"><use href="#timer"/></svg>
-                <span data-copy="pomoLabel">Pomodoro</span>
+                <span>Pomodoro</span>
               </span>
               <div id="pomoDurations" class="pomo-pills" role="group" aria-label="Focus duration"></div>
-              <button id="pomoStartBtn" class="pomo-start" data-copy="pomoStart">Start</button>
+              <button id="pomoStartBtn" class="pomo-start">Start</button>
             </div>
             <div id="pomoRunning" class="pomo-row" hidden>
               <span class="pomo-phase">
@@ -210,7 +198,7 @@
           <div class="player-foot">
             <button id="livingMixBtn" role="switch" aria-checked="true">
               <span class="switch" aria-hidden="true"></span>
-              <span data-copy="living">Living Mix</span>
+              <span>Living Mix</span>
             </button>
             <div class="master">
               <button id="muteBtn" class="icon-button" aria-label="Mute">
@@ -221,84 +209,9 @@
           </div>
         </section>
       </div>
-      <a href="#sounds" class="explore" aria-label="Explore all 21 sounds">
-        <svg aria-hidden="true"><use href="#down"/></svg>
-      </a>
-    </section>
-
-    <section id="sounds" class="wrap library" aria-labelledby="library-title">
-      <h2 id="library-title"><span data-copy="libraryTitle">All 21 sounds</span> <em data-copy="mood">ready to mix</em></h2>
-      <p data-copy="libraryIntro">Click any sound to blend it into your live mix right here — adjust levels, save personal presets, or share your mix with a link</p>
-      <div id="boardPresets" class="board-presets" role="group" aria-label="All presets"></div>
-      <div id="soundboard" class="soundboard" role="group" aria-label="All 21 sounds"></div>
-    </section>
-
-    <section id="features" class="wrap features" aria-labelledby="features-title">
-      <h2 id="features-title"><span data-copy="featureTitle">Even better</span> <em data-copy="day">on your Mac</em></h2>
-      <p class="section-lead" data-copy="featuresLead">Everything above runs right in your browser. Install the free Mac app for what a browser tab can’t do</p>
-      <div class="illustration" aria-hidden="true">
-        <canvas id="ripples"></canvas>
-      </div>
-      <div class="stories">
-        <article>
-          <div>
-            <h3 data-copy="callTitle">Quiet during calls</h3>
-            <p data-copy="callBody">When a Zoom, Meet, FaceTime or Telegram call starts, the Mac app fades your mix out on its own and restores it after you hang up — no microphone access needed</p>
-          </div>
-          <button class="demo" id="featureCallBtn"><svg aria-hidden="true"><use href="#play"/></svg><span>Simulate a call</span></button>
-        </article>
-        <article>
-          <div>
-            <h3 data-copy="menubarTitle">Menu bar &amp; global shortcut</h3>
-            <p data-copy="menubarBody">No browser tab to lose or accidentally close. Noon sits quietly in your menu bar, launches at login, works completely offline, and pauses from anywhere with ⌃⌥P</p>
-          </div>
-          <button class="demo" id="mixDemo"><svg aria-hidden="true"><use href="#play"/></svg><span>Listen to your mix</span></button>
-        </article>
-        <article>
-          <div>
-            <h3 data-copy="shortcutsTitle">Siri, Shortcuts &amp; Focus</h3>
-            <p data-copy="shortcutsBody">Connect Noon to macOS Focus filters and 10 native Shortcuts actions — start your favourite work mix automatically when Focus turns on, with a soft bowl chime between sessions</p>
-          </div>
-          <button class="demo" id="bowlDemoBtn"><svg aria-hidden="true"><use href="#play"/></svg><span>Hear the chime</span></button>
-        </article>
-      </div>
-    </section>
-
-    <section id="download" aria-labelledby="download-title">
-      <div class="wrap install">
-        <img src="assets/icon.svg" width="78" height="78" alt="">
-        <h2 id="download-title"><span data-copy="quiet">Keep your flow</span> <em data-copy="forMac">in the menu bar</em></h2>
-        <p data-copy="cost">Free for macOS 14 or later, with no account or subscription</p>
-        <a class="primary" href="https://github.com/docomoz/Noon/releases/download/v1.13/Noon.dmg">
-          <svg aria-hidden="true"><use href="#apple"/></svg><span data-copy="getNoon">Download Noon for Mac</span>
-        </a>
-        <div class="alternatives">
-          <a href="https://apps.apple.com/app/id6846480526" target="_blank" rel="noopener">
-            Mac App Store <span data-copy="review">(in review)</span>
-            <svg aria-hidden="true"><use href="#external"/></svg>
-          </a>
-          <button id="showBrew" aria-controls="brew" aria-expanded="false">
-            Homebrew <svg aria-hidden="true"><use href="#down"/></svg>
-          </button>
-        </div>
-        <div id="brew" hidden>
-          <code>brew install --cask docomoz/tap/noon</code>
-          <button id="copyBrew" aria-label="Copy command"><svg aria-hidden="true"><use href="#copy"/></svg></button>
-        </div>
-      </div>
     </section>
   </main>
 
-  <footer>
-    <div class="wrap footer-inner">
-      <div>
-        <a href="https://github.com/docomoz/Noon">GitHub</a>
-        <a href="https://github.com/docomoz/Noon/releases" data-copy="releases">Releases</a>
-        <a href="https://github.com/docomoz/Noon/blob/main/AppStore/PRIVACY.md" data-copy="privacy">Privacy</a>
-        <a href="https://github.com/docomoz/Noon/blob/main/CREDITS.md" data-copy="credits">Credits</a>
-      </div>
-    </div>
-  </footer>
   <div id="notice" role="status"></div>
 </body>
 </html>

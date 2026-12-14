@@ -3,49 +3,8 @@ import { NoonAudioEngine, SOUND_ORDER, SOUND_SPECS } from "./audio-engine.js";
 const $ = selector => document.querySelector(selector);
 const root = document.documentElement;
 const engine = new NoonAudioEngine();
-const L = (ru, en) => root.lang === "ru" ? ru : en;
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const touchLayout = matchMedia("(pointer: coarse), (max-width: 760px)");
-
-const copy = {
-  sounds: "Микшер",
-  features: "Приложение Mac",
-  download: "Скачать",
-  opening: "Погрузитесь",
-  ending: "в поток",
-  lead: "21 живой фоновый звук, свои миксы и встроенный Pomodoro-таймер — слушайте прямо здесь или держите Noon в строке меню Mac",
-  getMac: "Скачать для Mac",
-  requirements: "Бесплатно в браузере и для macOS 14+ — альтернатива Noisli, Endel, Dark Noise, Portal и Brain.fm без подписок",
-  living: "Живой микс",
-  filterAll: "Все 21",
-  clearMix: "Сбросить",
-  pomoLabel: "Pomodoro",
-  pomoStart: "Старт",
-  libraryTitle: "Все 21 звук",
-  mood: "в одном миксе",
-  libraryIntro: "Нажмите на любой звук, чтобы добавить его в живой микс прямо здесь — настройте баланс, сохраните свой пресет или поделитесь ссылкой",
-  featureTitle: "Ещё удобнее",
-  day: "на вашем Mac",
-  featuresLead: "Всё выше работает прямо в браузере. Установите бесплатное приложение для Mac ради того, что вкладка браузера не умеет",
-  callTitle: "Тишина во время созвона",
-  callBody: "Когда начинается звонок в Zoom, Meet, FaceTime или Telegram, приложение само приглушает микс и плавно возвращает его после разговора — без доступа к микрофону",
-  menubarTitle: "Строка меню и хоткей ⌃⌥P",
-  menubarBody: "Никакой вкладки браузера, которую легко потерять или случайно закрыть. Noon живёт в строке меню, запускается вместе с Mac, работает офлайн и ставится на паузу из любого окна",
-  shortcutsTitle: "Siri, Shortcuts и режим «Фокус»",
-  shortcutsBody: "10 встроенных команд для Быстрых команд и системный Focus Filter — любимый рабочий микс запускается сам, когда вы включаете режим «Работа» на Mac",
-  quiet: "Держите поток",
-  forMac: "в строке меню",
-  cost: "Бесплатно для macOS 14 и новее, без регистрации и подписки",
-  getNoon: "Скачать Noon для Mac",
-  review: "(на проверке)",
-  releases: "Релизы",
-  privacy: "Приватность",
-  credits: "Авторы звуков",
-};
-
-const translations = [...document.querySelectorAll("[data-copy]")].map(element => ({
-  element, en: element.textContent, ru: copy[element.dataset.copy],
-}));
 
 const icons = {
   rain: "M6 14a4 4 0 0 1-.7-7.9A5.7 5.7 0 0 1 16 6h1.8a4 4 0 0 1 0 8ZM8 17l-2 3m7-3-3 5m8-5-2 3",
@@ -73,46 +32,38 @@ const icons = {
 };
 
 const names = {
-  rain: ["Дождь", "Rain"],
-  storm: ["Гроза", "Thunderstorm"],
-  waves: ["Морской прибой", "Ocean waves"],
-  river: ["Ручей", "Stream"],
-  underwater: ["Под водой", "Underwater"],
-  campfire: ["Костёр", "Campfire"],
-  wind: ["Ветер", "Wind"],
-  birds: ["Птицы", "Birds"],
-  crickets: ["Сверчки", "Crickets"],
-  whale: ["Киты", "Whales"],
-  city: ["Улица", "Street"],
-  cafe: ["Кафе", "Café"],
-  train: ["Поезд", "Train"],
-  library: ["Библиотека", "Library"],
-  keyboard: ["Клавиатура", "Keyboard"],
-  clock: ["Часы", "Clock"],
-  heartbeat: ["Сердцебиение", "Heartbeat"],
-  cat: ["Мурлыканье кота", "Purring cat"],
-  vinyl: ["Винил", "Vinyl"],
-  bowl: ["Поющая чаша", "Singing bowl"],
-  white: ["Белый шум", "White noise"],
+  rain: "Rain",
+  storm: "Thunderstorm",
+  waves: "Ocean waves",
+  river: "Stream",
+  underwater: "Underwater",
+  campfire: "Campfire",
+  wind: "Wind",
+  birds: "Birds",
+  crickets: "Crickets",
+  whale: "Whales",
+  city: "Street",
+  cafe: "Café",
+  train: "Train",
+  library: "Library",
+  keyboard: "Keyboard",
+  clock: "Clock",
+  heartbeat: "Heartbeat",
+  cat: "Purring cat",
+  vinyl: "Vinyl",
+  bowl: "Singing bowl",
+  white: "White noise",
 };
 
-const shortNames = {
-  waves: ["Прибой", "Waves"],
-  cat: ["Кот", "Cat"],
-  heartbeat: ["Пульс", "Heartbeat"],
-  bowl: ["Чаша", "Bowl"],
-  storm: ["Гроза", "Storm"],
-};
-
-// All 7 built-in presets from MixStore.swift; the first 4 appear in the hero mixer row.
+// All 7 built-in presets from MixStore.swift; the first 4 appear in the mixer row.
 const presets = [
-  { id: "b.cafe", icon: "cafe", label: ["Кафе", "Café"], title: ["Дождливое кафе", "Rainy Café"], levels: { rain: 0.55, cafe: 0.5, city: 0.2, vinyl: 0.15 } },
-  { id: "b.focus", icon: "focus", label: ["Фокус", "Focus"], levels: { rain: 0.5, library: 0.35, white: 0.2 } },
-  { id: "b.fire", icon: "campfire", label: ["Костёр", "Campfire"], title: ["У костра", "Campfire"], levels: { campfire: 0.7, crickets: 0.35, wind: 0.2 } },
-  { id: "b.sea", icon: "waves", label: ["Море", "Sea"], levels: { waves: 0.7, wind: 0.22 } },
-  { id: "b.storm", icon: "storm", label: ["Гроза", "Storm"], levels: { storm: 0.6, rain: 0.5, wind: 0.25 } },
-  { id: "b.train", icon: "train", label: ["Поезд", "Night Train"], title: ["Ночной поезд", "Night Train"], levels: { train: 0.6, rain: 0.3, heartbeat: 0.18 } },
-  { id: "b.library", icon: "library", label: ["Библиотека", "Library"], levels: { library: 0.5, clock: 0.3, keyboard: 0.18, rain: 0.25 } },
+  { id: "b.cafe", icon: "cafe", label: "Café", title: "Rainy Café", levels: { rain: 0.55, cafe: 0.5, city: 0.2, vinyl: 0.15 } },
+  { id: "b.focus", icon: "focus", label: "Focus", levels: { rain: 0.5, library: 0.35, white: 0.2 } },
+  { id: "b.fire", icon: "campfire", label: "Campfire", levels: { campfire: 0.7, crickets: 0.35, wind: 0.2 } },
+  { id: "b.sea", icon: "waves", label: "Sea", levels: { waves: 0.7, wind: 0.22 } },
+  { id: "b.storm", icon: "storm", label: "Storm", levels: { storm: 0.6, rain: 0.5, wind: 0.25 } },
+  { id: "b.train", icon: "train", label: "Night Train", levels: { train: 0.6, rain: 0.3, heartbeat: 0.18 } },
+  { id: "b.library", icon: "library", label: "Library", levels: { library: 0.5, clock: 0.3, keyboard: 0.18, rain: 0.25 } },
 ];
 
 // Coherent sound scenes mirrored from MixStore.scenes so Shuffle always sounds natural.
@@ -240,8 +191,6 @@ const state = {
   filter: "all",
   saving: false,
   playing: false,
-  chime: false,
-  call: false,
   pomoFocusMin: POMO_DURATIONS.includes(initialPomoMin) ? initialPomoMin : 25,
   pomo: null, // { focusMin, index, endMs, totalMs, pausedLeftMs }
 };
@@ -252,7 +201,6 @@ if (state.savedId && !state.savedMixes.some(m => m.id === state.savedId)) {
 }
 
 const rows = new Map();
-const tiles = new Map();
 const loading = new Set();
 
 function label(selector, value) {
@@ -328,36 +276,25 @@ function pomoRemainingMs(pomo, now = Date.now()) {
 }
 
 function pomoPhaseLabel(phase) {
-  if (phase === "focus") return L("Фокус", "Focus");
-  if (phase === "longBreak") return L("Длинный перерыв", "Long break");
-  return L("Перерыв", "Break");
+  if (phase === "focus") return "Focus";
+  if (phase === "longBreak") return "Long break";
+  return "Break";
 }
 
 function setupSounds() {
-  // Top 4 presets in hero mixer
+  // Top 4 presets in mixer
   for (const preset of presets.slice(0, 4)) {
     preset.button = makeElement(
       $("#presetsRow"),
       "button",
-      drawing(preset.icon) + "<span></span>",
+      `${drawing(preset.icon)}<span>${preset.label}</span>`,
       () => playMix(preset.levels, { preset })
     );
-  }
-
-  // All 7 built-in presets in soundboard section
-  for (const preset of presets) {
-    preset.boardButton = makeElement(
-      $("#boardPresets"),
-      "button",
-      drawing(preset.icon) + "<span></span>",
-      () => playMix(preset.levels, { preset })
-    );
-    preset.boardButton.className = "board-preset";
   }
 
   // Pomodoro duration pills
   for (const mins of POMO_DURATIONS) {
-    const btn = makeElement($("#pomoDurations"), "button", `${mins}m`, () => {
+    const btn = makeElement($("#pomoDurations"), "button", String(mins), () => {
       state.pomoFocusMin = mins;
       writeStorage("pomo_min", String(mins));
       updateUI();
@@ -365,16 +302,16 @@ function setupSounds() {
     btn.dataset.mins = String(mins);
   }
 
-  // Build all 21 sound rows in hero mixer AND all 21 tiles in interactive soundboard
+  // Build all 21 sound rows in mixer
   for (const id of SOUND_ORDER) {
     const spec = SOUND_SPECS[id];
     const icon = drawing(id);
+    const fullName = names[id];
 
-    // 1. Hero mixer row
     const row = makeElement(
       $("#soundsList"),
       "div",
-      `<button>${icon}<span></span></button><input type="range" min="0" max="100">`
+      `<button>${icon}<span>${fullName}</span></button><input type="range" min="0" max="100" aria-label="Volume — ${fullName}">`
     );
     row.dataset.sound = id;
     row.className = "channel";
@@ -388,25 +325,6 @@ function setupSounds() {
       changeLevel(id, val);
     });
     rows.set(id, { row, button, slider });
-
-    // 2. Full soundboard tile
-    const tile = makeElement(
-      $("#soundboard"),
-      "div",
-      `<button class="tile-toggle">${icon}<span></span></button><div class="tile-slider"><input type="range" min="0" max="100"></div>`
-    );
-    tile.dataset.sound = id;
-    tile.className = "tile";
-    tile.style.setProperty("--tint", spec.tint);
-    const tileBtn = tile.querySelector(".tile-toggle");
-    const tileSlider = tile.querySelector("input");
-    tileBtn.addEventListener("click", () => changeLevel(id, state.levels[id] ? 0 : rememberedLevel(id)));
-    tileSlider.addEventListener("input", () => {
-      const val = tileSlider.valueAsNumber / 100;
-      if (val > 0) state.remembered[id] = val;
-      changeLevel(id, val);
-    });
-    tiles.set(id, { tile, button: tileBtn, slider: tileSlider });
   }
 }
 
@@ -426,7 +344,7 @@ function renderSavedMixes() {
 
     const delBtn = document.createElement("button");
     delBtn.className = "saved-del";
-    delBtn.setAttribute("aria-label", L("Удалить микс ", "Delete mix ") + mix.name);
+    delBtn.setAttribute("aria-label", "Delete mix " + mix.name);
     delBtn.innerHTML = '<svg aria-hidden="true"><use href="#close"/></svg>';
     delBtn.addEventListener("click", event => {
       event.stopPropagation();
@@ -443,9 +361,9 @@ function currentMixTitle() {
     const found = state.savedMixes.find(m => m.id === state.savedId);
     if (found) return found.name;
   }
-  if (state.preset) return L(...(state.preset.title ?? state.preset.label));
+  if (state.preset) return state.preset.title ?? state.preset.label;
   if (state.customTitle) return state.customTitle;
-  return L("Ваш микс", "Your mix");
+  return "Your mix";
 }
 
 function updateDocumentTitle() {
@@ -455,65 +373,14 @@ function updateDocumentTitle() {
     document.title = `${left} ${pomoPhaseLabel(phase)} — Noon`;
     return;
   }
-  document.title = L(
-    "Noon — 21 живой звук и Pomodoro-таймер для потока",
-    "Noon — Ambient sounds & Pomodoro timer for flow"
-  );
-}
-
-function applyLanguage() {
-  const ru = root.lang === "ru";
-  for (const entry of translations) entry.element.textContent = ru ? entry.ru : entry.en;
-  $('meta[name="description"]').content = L(
-    "21 живой фоновый звук, свои миксы и Pomodoro-таймер — бесплатная альтернатива Noisli, Endel, Dark Noise, Portal и Brain.fm без подписок в браузере и строке меню Mac",
-    "21 living ambient sounds, custom mixes and a built-in Pomodoro timer — a free, no-subscription alternative to Noisli, Endel, Dark Noise, Portal & Brain.fm in your browser and macOS menu bar"
-  );
-  for (const button of $("#languages").children) {
-    if (button.dataset.lang) button.setAttribute("aria-pressed", button.dataset.lang === root.lang);
-  }
-  for (const id of SOUND_ORDER) {
-    const fullName = L(...names[id]);
-    const tileLabel = shortNames[id] ? L(...shortNames[id]) : fullName;
-    const { button, slider } = rows.get(id);
-    button.querySelector("span").textContent = fullName;
-    slider.setAttribute("aria-label", L("Громкость — ", "Volume — ") + fullName);
-    const t = tiles.get(id);
-    t.button.querySelector("span").textContent = tileLabel;
-    t.slider.setAttribute("aria-label", L("Громкость — ", "Volume — ") + fullName);
-  }
-  for (const preset of presets) {
-    if (preset.button) preset.button.querySelector("span").textContent = L(...preset.label);
-    if (preset.boardButton) preset.boardButton.querySelector("span").textContent = L(...(preset.title ?? preset.label));
-  }
-  for (const btn of $("#pomoDurations").children) {
-    btn.textContent = btn.dataset.mins;
-  }
-  $("#saveMixInput").placeholder = L("Название микса…", "Mix name…");
-  label("#navigation", L("Навигация", "Main"));
-  label("#languages", L("Язык", "Language"));
-  label("#menuToggle", L("Меню", "Menu"));
-  label("#mixerShell", L("Веб-микшер Noon", "Noon web mixer"));
-  label("#presetsRow", L("Готовые миксы", "Presets"));
-  label("#boardPresets", L("Все пресеты", "All presets"));
-  label("#soundboard", L("Все 21 звук", "All 21 sounds"));
-  label("#masterLevel", L("Общая громкость", "Master volume"));
-  label("#shuffleBtn", L("Случайный микс", "Shuffle"));
-  label("#saveMixBtn", L("Сохранить микс", "Save mix"));
-  label("#shareMixBtn", L("Скопировать ссылку на микс", "Copy link to mix"));
-  label("#pomoSkipBtn", L("Следующая фаза", "Skip phase"));
-  label("#pomoStopBtn", L("Остановить Pomodoro", "Stop Pomodoro"));
-  label(".explore", L("Перейти ко всем 21 звукам", "Explore all 21 sounds"));
-  label("#copyBrew", L("Скопировать команду", "Copy command"));
-  applyTheme();
-  updateUI();
+  document.title = "Noon — Ambient sounds & Pomodoro timer for flow";
 }
 
 function applyTheme() {
   const dark = root.dataset.theme === "dark";
   $('meta[name="theme-color"]').content = dark ? "#09151c" : "#f7f5ef";
   setIcon($("#themeToggle"), dark ? "sun" : "moon");
-  label("#themeToggle", dark ? L("Светлая тема", "Switch to light mode") : L("Тёмная тема", "Switch to dark mode"));
-  refreshLake();
+  label("#themeToggle", dark ? "Switch to light mode" : "Switch to dark mode");
 }
 
 function updateLight() {
@@ -557,7 +424,7 @@ function updatePomodoroUI() {
   const elapsedFrac = pomo.totalMs > 0 ? Math.min(1, Math.max(0, 1 - leftMs / pomo.totalMs)) : 0;
 
   $("#pomoPhaseLabel").textContent = pomo.pausedLeftMs != null
-    ? L("Пауза", "Paused")
+    ? "Paused"
     : pomoPhaseLabel(phase);
   $("#pomoRoundLabel").textContent = `${round}/${POMO_LONG_EVERY}`;
   $("#pomoTime").textContent = formatCountdown(leftMs);
@@ -572,7 +439,6 @@ function updateUI() {
   for (const preset of presets) {
     const active = preset === state.preset && !state.savedId;
     if (preset.button) preset.button.setAttribute("aria-pressed", active);
-    if (preset.boardButton) preset.boardButton.setAttribute("aria-pressed", active);
   }
 
   // Save mix slot (zero height shift)
@@ -585,10 +451,10 @@ function updateUI() {
   // Filter tabs & Reset
   $("#filterAllBtn").setAttribute("aria-selected", state.filter === "all");
   $("#filterActiveBtn").setAttribute("aria-selected", state.filter === "active");
-  $("#filterActiveBtn").textContent = L(`Активные (${activeCount})`, `Active (${activeCount})`);
+  $("#filterActiveBtn").textContent = `Active (${activeCount})`;
   $("#clearMixBtn").disabled = activeCount === 0;
 
-  // Update all 21 rows & tiles
+  // Update all 21 rows
   let visibleRows = 0;
   for (const id of SOUND_ORDER) {
     const level = state.levels[id] || 0;
@@ -608,12 +474,6 @@ function updateUI() {
     if (!breathing) slider.style.removeProperty("--breath");
     else if (!slider.classList.contains("breathing")) slider.style.setProperty("--breath", slider.value + "%");
     slider.classList.toggle("breathing", breathing);
-
-    const t = tiles.get(id);
-    t.tile.classList.toggle("active", on);
-    t.tile.classList.toggle("busy", busy);
-    t.button.setAttribute("aria-pressed", on);
-    paintRange(t.slider, displayLevel);
   }
 
   // Empty state inside Active tab when user reset all sounds
@@ -625,54 +485,43 @@ function updateUI() {
       empty.className = "sounds-empty";
       $("#soundsList").append(empty);
     }
-    empty.textContent = L("Нет активных звуков — выберите любой из 21 во вкладке «Все 21»", "No active sounds — pick any from “All 21”");
+    empty.textContent = "No active sounds — pick any from “All 21”";
   } else if (empty) {
     empty.remove();
   }
 
-  const pauseWord = L("Пауза", "Pause");
-  const listenWord = L("Слушать сейчас", "Listen now");
   const playing = state.playing;
   const mixIcon = playing ? "pause" : "play";
-  document.body.classList.toggle("playing", Boolean(playing) && !engine.ducked && !engine.onBreak);
+  document.body.classList.toggle("playing", Boolean(playing) && !engine.onBreak);
   updateLight();
 
   setIcon($("#playBtn"), mixIcon);
-  label("#playBtn", playing ? pauseWord : L("Воспроизвести", "Play"));
+  label("#playBtn", playing ? "Pause" : "Play");
   setIcon($("#heroListenBtn"), mixIcon);
-  $("#heroListenBtn span").textContent = playing ? pauseWord : listenWord;
+  $("#heroListenBtn span").textContent = playing ? "Pause" : "Listen now";
 
   $("#trackTitle").textContent = currentMixTitle();
 
-  let hint = playing ? L("Пробел для паузы", "Press space to pause") : L("Нажмите пробел", "Press space to play");
-  if (touchLayout.matches) hint = playing ? L("Сейчас играет", "Now playing") : L("Нажмите, чтобы слушать", "Tap play to listen");
-  if (state.fromShare && !playing) hint = L("Микс по ссылке — нажмите Play", "Shared mix — press play");
+  let hint = playing ? "Press space to pause" : "Press space to play";
+  if (touchLayout.matches) hint = playing ? "Now playing" : "Tap play to listen";
+  if (state.fromShare && !playing) hint = "Shared mix — press play";
   if (state.pomo) {
     const phase = pomoPhaseAt(state.pomo.index);
     const left = formatCountdown(pomoRemainingMs(state.pomo));
     hint = state.pomo.pausedLeftMs != null
-      ? L(`Pomodoro на паузе, ${left}`, `Pomodoro paused, ${left}`)
+      ? `Pomodoro paused, ${left}`
       : `${pomoPhaseLabel(phase)} — ${left}`;
   }
-  if (playing && [...loading].some(id => state.levels[id])) hint = L("Загрузка…", "Loading…");
-  if (engine.ducked) hint = L("Идёт звонок", "Quiet during a call");
+  if (playing && [...loading].some(id => state.levels[id])) hint = "Loading…";
   $("#trackHint").textContent = hint;
 
   $("#livingMixBtn").setAttribute("aria-checked", engine.livingMix);
   setIcon($("#muteBtn"), engine.volume ? "speaker" : "muted");
-  label("#muteBtn", engine.volume ? L("Выключить звук", "Mute") : L("Включить звук", "Unmute"));
+  label("#muteBtn", engine.volume ? "Mute" : "Unmute");
   paintRange($("#masterLevel"), engine.volume);
-
-  setIcon($("#mixDemo"), mixIcon);
-  $("#mixDemo span").textContent = playing ? pauseWord : L("Послушать микс", "Listen to your mix");
-  setIcon($("#featureCallBtn"), state.call ? "pause" : "play");
-  $("#featureCallBtn span").textContent = state.call ? L("Завершить звонок", "End call") : L("Послушать, как стихает микс", "Simulate a call");
-  setIcon($("#bowlDemoBtn"), state.chime ? "pause" : "play");
-  $("#bowlDemoBtn span").textContent = state.chime ? L("Остановить звон", "Stop the chime") : L("Послушать чашу", "Hear the chime");
 
   updatePomodoroUI();
   updateScrollFade();
-  refreshLake();
 }
 
 function updateScrollFade() {
@@ -682,21 +531,7 @@ function updateScrollFade() {
   list.classList.toggle("at-bottom", !overflows || list.scrollTop + list.clientHeight >= list.scrollHeight - 4);
 }
 
-let callTimer;
-function endCall() {
-  clearTimeout(callTimer);
-  state.call = false;
-  if (engine.ducked) engine.setDucked(false);
-}
-
-function stopExtras() {
-  endCall();
-  state.chime = false;
-  engine.stopChime();
-}
-
 function pause() {
-  stopExtras();
   state.playing = false;
   if (state.pomo && pomoPhaseAt(state.pomo.index) === "focus" && state.pomo.pausedLeftMs == null) {
     state.pomo.pausedLeftMs = pomoRemainingMs(state.pomo);
@@ -707,11 +542,10 @@ function pause() {
 
 function playbackError() {
   pause();
-  notify(L("Не удалось включить звук. Попробуйте ещё раз.", "Couldn’t play the sound. Please try again."));
+  notify("Couldn’t play the sound. Please try again.");
 }
 
 function playMix(levels = state.levels, meta = {}) {
-  stopExtras();
   const hasExplicit = meta.preset !== undefined || meta.savedId !== undefined || meta.customTitle !== undefined;
   let nextLevels = { ...levels };
   let nextPreset = hasExplicit ? (meta.preset ?? null) : state.preset;
@@ -799,21 +633,21 @@ function resetMix() {
 // Save & Share mixes
 function openSaveForm() {
   if (!Object.keys(state.levels).length) {
-    notify(L("Сначала включите хотя бы один звук", "Turn on at least one sound first"));
+    notify("Turn on at least one sound first");
     return;
   }
   state.saving = !state.saving;
   updateUI();
   if (state.saving) {
     const input = $("#saveMixInput");
-    input.value = state.customTitle || (state.preset ? L(...(state.preset.title ?? state.preset.label)) : "");
+    input.value = state.customTitle || (state.preset ? (state.preset.title ?? state.preset.label) : "");
     input.focus();
     input.select();
   }
 }
 
 function saveCurrentMix(nameRaw) {
-  const name = nameRaw.trim().slice(0, 28) || L(`Микс ${state.savedMixes.length + 1}`, `Mix ${state.savedMixes.length + 1}`);
+  const name = nameRaw.trim().slice(0, 28) || `Mix ${state.savedMixes.length + 1}`;
   const levels = {};
   for (const [id, v] of Object.entries(state.levels)) {
     levels[id] = Number(v.toFixed(2));
@@ -836,7 +670,7 @@ function saveCurrentMix(nameRaw) {
   persistSavedMixes();
   persistLastMix();
   updateUI();
-  notify(L(`Микс «${name}» сохранён`, `Saved “${name}”`));
+  notify(`Saved “${name}”`);
 }
 
 function deleteSavedMix(id) {
@@ -853,7 +687,7 @@ function deleteSavedMix(id) {
 async function shareMixLink() {
   const entries = Object.entries(state.levels).filter(([, v]) => v > 0.005);
   if (!entries.length) {
-    notify(L("Включите хотя бы один звук, чтобы поделиться миксом", "Turn on at least one sound to share a mix"));
+    notify("Turn on at least one sound to share a mix");
     return;
   }
   const mixStr = entries.map(([id, v]) => `${id}:${Math.round(v * 100)}`).join(",");
@@ -867,9 +701,9 @@ async function shareMixLink() {
   const link = url.toString();
   try {
     await navigator.clipboard.writeText(link);
-    notify(L("Ссылка на микс скопирована", "Mix link copied"));
+    notify("Mix link copied");
   } catch {
-    prompt(L("Скопируйте ссылку на микс:", "Copy this mix link:"), link);
+    prompt("Copy this mix link:", link);
   }
 }
 
@@ -924,14 +758,11 @@ function advancePomodoroPhase(playCue = true) {
   }
   if (isBreak) {
     engine.setBreakSilence(true);
-    notify(L(
-      nextPhase === "longBreak" ? "Длинный перерыв — 15 минут тишины" : "Перерыв — 5 минут тишины",
-      nextPhase === "longBreak" ? "Long break — 15 minutes of quiet" : "Break — 5 minutes of quiet"
-    ));
+    notify(nextPhase === "longBreak" ? "Long break — 15 minutes of quiet" : "Break — 5 minutes of quiet");
   } else {
     engine.setBreakSilence(false);
     if (!state.playing) playMix();
-    notify(L("Новый раунд фокуса", "Back to focus"));
+    notify("Back to focus");
   }
   updateUI();
 }
@@ -949,51 +780,10 @@ function ensurePomoTicker() {
       advancePomodoroPhase(true);
     } else {
       updatePomodoroUI();
-      if (!engine.ducked) {
-        const phase = pomoPhaseAt(state.pomo.index);
-        $("#trackHint").textContent = `${pomoPhaseLabel(phase)} — ${formatCountdown(pomoRemainingMs(state.pomo))}`;
-      }
+      const phase = pomoPhaseAt(state.pomo.index);
+      $("#trackHint").textContent = `${pomoPhaseLabel(phase)} — ${formatCountdown(pomoRemainingMs(state.pomo))}`;
     }
   }, 500);
-}
-
-// Feature demos
-async function tryCall() {
-  if (state.call) {
-    endCall();
-    updateUI();
-    return;
-  }
-  const starting = !state.playing;
-  const ready = playMix();
-  const call = state.call = Symbol();
-  updateUI();
-  await ready;
-  if (state.call !== call) return;
-  callTimer = setTimeout(() => {
-    engine.setDucked(true);
-    updateUI();
-    callTimer = setTimeout(() => {
-      endCall();
-      updateUI();
-    }, 3500);
-  }, starting ? 1800 : 0);
-}
-
-function playChime() {
-  const wasRinging = state.chime;
-  if (wasRinging) {
-    state.chime = false;
-    engine.stopChime();
-    updateUI();
-    return;
-  }
-  state.chime = true;
-  updateUI();
-  engine.strikeBowlOnce(() => {
-    state.chime = false;
-    updateUI();
-  }, 1.0).catch(() => { if (state.chime) playbackError(); });
 }
 
 engine.onLoadingChange = (id, busy) => {
@@ -1036,7 +826,6 @@ $("#livingMixBtn").addEventListener("click", () => {
 
 $("#heroListenBtn").addEventListener("click", toggleMix);
 $("#playBtn").addEventListener("click", toggleMix);
-$("#barPlay").addEventListener("click", pause);
 $("#shuffleBtn").addEventListener("click", shuffle);
 $("#saveMixBtn").addEventListener("click", openSaveForm);
 $("#shareMixBtn").addEventListener("click", shareMixLink);
@@ -1058,25 +847,11 @@ $("#filterActiveBtn").addEventListener("click", () => {
 });
 $("#clearMixBtn").addEventListener("click", resetMix);
 $("#soundsList").addEventListener("scroll", updateScrollFade, { passive: true });
+window.addEventListener("resize", updateScrollFade, { passive: true });
 
 $("#pomoStartBtn").addEventListener("click", startPomodoro);
 $("#pomoSkipBtn").addEventListener("click", () => advancePomodoroPhase(true));
 $("#pomoStopBtn").addEventListener("click", stopPomodoro);
-
-$("#mixDemo").addEventListener("click", () => {
-  if (!state.playing) engine.setLivingMix(true);
-  toggleMix();
-});
-$("#featureCallBtn").addEventListener("click", tryCall);
-$("#bowlDemoBtn").addEventListener("click", playChime);
-
-for (const button of document.querySelectorAll("[data-lang]")) {
-  button.addEventListener("click", () => {
-    root.lang = button.dataset.lang;
-    writeStorage("lang", root.lang);
-    applyLanguage();
-  });
-}
 
 $("#themeToggle").addEventListener("click", () => {
   root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
@@ -1125,128 +900,9 @@ document.addEventListener("keydown", event => {
   if (event.target.matches("button, input, a") && event.target !== pointerTarget) return;
   event.preventDefault();
   if (event.repeat) return;
-  if (state.chime && !state.playing) {
-    state.chime = false;
-    engine.stopChime();
-    updateUI();
-  } else {
-    toggleMix();
-  }
+  toggleMix();
 });
 
-$("#showBrew").addEventListener("click", () => {
-  const brew = $("#brew");
-  brew.hidden = !brew.hidden;
-  $("#showBrew").setAttribute("aria-expanded", !brew.hidden);
-});
-$("#copyBrew").addEventListener("click", async () => {
-  const command = $("#brew code");
-  try {
-    await navigator.clipboard.writeText(command.textContent);
-  } catch {
-    const selection = getSelection();
-    selection.selectAllChildren(command);
-    if (!document.execCommand("copy")) {
-      notify(L("Скопируйте выделенную команду", "Copy the selected command"));
-      return;
-    }
-    selection.removeAllRanges();
-  }
-  notify(L("Команда скопирована", "Command copied"));
-});
-
-// Contour lake illustration — animates only while visible & playing
-function setupLake() {
-  const canvas = $("#ripples");
-  const ctx = canvas.getContext("2d");
-  let visible = false;
-  let frame;
-  let last = 0;
-  let volume = 1;
-
-  function draw(time) {
-    const animate = visible && !reducedMotion.matches && (state.playing || state.chime);
-    if (animate) frame = requestAnimationFrame(draw);
-    if (animate && time - last < 42) return;
-    last = time;
-    const dark = root.dataset.theme === "dark";
-    const motion = animate ? time / 1800 : 0;
-    volume += ((engine.ducked || engine.onBreak ? 0.07 : 1) - volume) * 0.1;
-    const x = 300;
-    const y = 172;
-    ctx.clearRect(0, 0, 600, 406);
-    const glow = ctx.createRadialGradient(x, y, 65, x, y, 169);
-    glow.addColorStop(0, dark ? "#fabb7927" : "#ffbc693b");
-    glow.addColorStop(1, "#efb57500");
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, 600, 400);
-
-    const moon = ctx.createLinearGradient(0, 80, 0, 247);
-    moon.addColorStop(0, dark ? "#ffe5bf" : "#e4aa64");
-    moon.addColorStop(1, dark ? "#f0ac6d16" : "#ffaa7210");
-    ctx.fillStyle = moon;
-    ctx.beginPath();
-    ctx.arc(x, y, 82, 0, 2 * Math.PI);
-    ctx.fill();
-    if (state.chime) {
-      for (let i = 0; i < 3; i++) {
-        const progress = (motion * 0.52 + i / 3) % 1;
-        ctx.beginPath();
-        ctx.arc(x, y, 83 + progress * 75, 0, 2 * Math.PI);
-        ctx.strokeStyle = `rgba(216,157,92,${0.6 * (1 - progress)})`;
-        ctx.stroke();
-      }
-    }
-
-    const shimmer = ctx.createLinearGradient(0, 0, 600, 0);
-    const ice = dark ? "#93c3d6" : "#345e62";
-    shimmer.addColorStop(0, ice + "00");
-    shimmer.addColorStop(0.28, ice + "ae");
-    shimmer.addColorStop(0.5, dark ? "#ffd5a1" : "#b6763b");
-    shimmer.addColorStop(0.72, ice + "ae");
-    shimmer.addColorStop(1, ice + "00");
-    const base = getComputedStyle(root).getPropertyValue("--base");
-    ctx.lineWidth = 1.15;
-    for (let i = 0; i < 32; i++) {
-      const t = i / 31;
-      ctx.beginPath();
-      for (let px = 0; px <= 600; px += 2) {
-        const u = px / 600;
-        const wave = 48 * Math.sin(8.7 * u - 3.9 * t + 0.5 * Math.sin(motion)) +
-          31 * Math.cos(15 * u + 2.8 * t + 0.6 * Math.cos(motion * 0.75));
-        const py = 194 + t * 155 + wave * Math.sin(Math.PI * u) * (1 - t * 0.6) * volume;
-        ctx.lineTo(px, py);
-      }
-      ctx.lineTo(600, 405);
-      ctx.lineTo(0, 405);
-      ctx.fillStyle = base;
-      ctx.fill();
-      ctx.strokeStyle = shimmer;
-      ctx.globalAlpha = 0.95 * (1 - t * t);
-      ctx.stroke();
-      ctx.globalAlpha = 1;
-    }
-  }
-
-  function refresh() {
-    cancelAnimationFrame(frame);
-    if (visible && !document.hidden) frame = requestAnimationFrame(draw);
-  }
-  new ResizeObserver(() => {
-    canvas.width = Math.round(canvas.clientWidth * Math.min(devicePixelRatio, 2));
-    canvas.height = Math.round(canvas.width / 1.48);
-    ctx.setTransform(canvas.width / 600, 0, 0, canvas.width / 600, 0, 0);
-    cancelAnimationFrame(frame);
-    draw(performance.now());
-  }).observe(canvas);
-  new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
-    refresh();
-  }).observe(canvas);
-  document.addEventListener("visibilitychange", refresh);
-  return refresh;
-}
-
-const refreshLake = setupLake();
 setupSounds();
-applyLanguage();
+applyTheme();
+updateUI();
