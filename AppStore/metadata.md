@@ -16,8 +16,8 @@ Everything to paste into App Store Connect. Apple's limits are in parentheses; t
 | App Privacy | Data Not Linked to You: **Usage Data → Product Interaction** and **Identifiers → Device ID**, purpose Analytics, not used for tracking (TelemetryDeck; the SDK hashes the identifier) |
 | Encryption | Not used (already declared in the build: `ITSAppUsesNonExemptEncryption = NO`) |
 | Copyright | `2026 Maksim Berezkin` |
-| Support URL | https://github.com/docomoz/Noon/issues |
-| Marketing URL | https://github.com/docomoz/Noon |
+| Support URL | https://noonsound.com |
+| Marketing URL | https://noonsound.com |
 | Privacy Policy URL | https://github.com/docomoz/Noon/blob/main/AppStore/PRIVACY.md |
 | Sign-in required for review | No |
 
