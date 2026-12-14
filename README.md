@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <a href="https://docomoz.github.io/Noon/"><strong>Open Web App</strong></a>
+  <a href="https://noonsound.com/"><strong>Open Web App</strong></a>
   &nbsp;·&nbsp;
   <a href="https://github.com/docomoz/Noon/releases/latest/download/Noon.dmg">Download for Mac</a>
   &nbsp;·&nbsp;
@@ -25,7 +25,7 @@
 </p>
 
 <p align="center">
-  <a href="https://docomoz.github.io/Noon/">
+  <a href="https://noonsound.com/">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.png">
       <source media="(prefers-color-scheme: light)" srcset="docs/images/hero-light.png">
@@ -35,7 +35,7 @@
 </p>
 
 <p align="center">
-  <sub>Light and dark appearance in the macOS menu bar · <a href="https://docomoz.github.io/Noon/">Listen right in your browser at docomoz.github.io/Noon</a></sub>
+  <sub>Light and dark appearance in the macOS menu bar · <a href="https://noonsound.com/">Listen right in your browser at noonsound.com</a></sub>
 </p>
 
 ## Built for deep work
