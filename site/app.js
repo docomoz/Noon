@@ -1,4 +1,5 @@
 import { NoonAudioEngine, SOUND_ORDER, SOUND_SPECS } from "./audio-engine.js";
+import { createWaveformMotion } from "./favicon.js";
 import { initHeadlineRotation } from "./headlines.js";
 
 const $ = selector => document.querySelector(selector);
@@ -6,6 +7,7 @@ const root = document.documentElement;
 const engine = new NoonAudioEngine();
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const touchLayout = matchMedia("(pointer: coarse), (max-width: 760px)");
+const waveformMotion = createWaveformMotion(reducedMotion);
 
 const icons = {
   rain: "M6 14a4 4 0 0 1-.7-7.9A5.7 5.7 0 0 1 16 6h1.8a4 4 0 0 1 0 8ZM8 17l-2 3m7-3-3 5m8-5-2 3",
@@ -492,8 +494,10 @@ function updateUI() {
   }
 
   const playing = state.playing;
+  const audible = Boolean(playing) && !engine.onBreak && engine.volume > 0 && activeCount > 0;
   const mixIcon = playing ? "pause" : "play";
   document.body.classList.toggle("playing", Boolean(playing) && !engine.onBreak);
+  waveformMotion.setPlaying(audible);
   updateLight();
 
   setIcon($("#playBtn"), mixIcon);
