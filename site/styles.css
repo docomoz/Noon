@@ -206,6 +206,19 @@ nav a:hover, nav a[aria-current] { opacity: 1; }
 }
 .intro { width: 52%; }
 h1 em { display: block; }
+#headline {
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: opacity .52s ease, transform .52s ease, filter .52s ease;
+}
+#headline.is-changing {
+  opacity: 0;
+  transform: translateY(4px);
+  filter: blur(2px);
+}
 .intro > p:not(.requirements):not(.dmg-alt) {
   margin-top: clamp(14px, 2.2dvh, 20px);
   max-width: 21em;
