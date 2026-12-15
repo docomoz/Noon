@@ -207,17 +207,29 @@ nav a:hover, nav a[aria-current] { opacity: 1; }
 .intro { width: 52%; }
 h1 em { display: block; }
 #headline {
+  display: grid;
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
-  transition: opacity .52s ease, transform .52s ease, filter .52s ease;
 }
-#headline.is-changing {
+#headline .hl-layer {
+  grid-area: 1 / 1;
+  will-change: opacity, transform, filter;
+}
+#headline .hl-layer[aria-hidden="true"] {
   opacity: 0;
-  transform: translateY(4px);
-  filter: blur(2px);
+  pointer-events: none;
+}
+#headline .hl-layer > span,
+#headline .hl-layer > em {
+  display: block;
+}
+#headline .hl-tok {
+  display: inline-block;
+  white-space: pre;
+  will-change: opacity, transform, filter;
 }
 .intro > p:not(.requirements):not(.dmg-alt) {
   margin-top: clamp(14px, 2.2dvh, 20px);

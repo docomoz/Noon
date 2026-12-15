@@ -104,7 +104,10 @@
         <div class="landscape" aria-hidden="true"></div>
         <div class="aura" aria-hidden="true"></div>
         <div class="intro">
-          <h1 id="headline"><span>Settle into</span> <em>deep flow</em></h1>
+          <h1 id="headline">
+            <span class="hl-layer"><span>Settle into</span> <em>deep flow</em></span>
+            <span class="hl-layer" aria-hidden="true"><span></span> <em></em></span>
+          </h1>
           <script>
             (() => {
               const headlines = [
@@ -129,10 +132,10 @@
                 ["Listen to", "the quiet"],
                 ["Let focus", "come gently"],
               ];
-              const h1 = document.getElementById("headline");
-              if (!h1) return;
+              const layer = document.querySelector("#headline .hl-layer");
+              if (!layer) return;
 
-              function nextHeadline() {
+              function next() {
                 let idx = Math.floor(Math.random() * headlines.length);
                 try {
                   const rawLast = localStorage.getItem("noon_headline_last");
@@ -158,49 +161,10 @@
                 return headlines[idx];
               }
 
-              function applyHeadline([lead, accent]) {
-                h1.firstElementChild.textContent = lead;
-                h1.lastElementChild.textContent = accent;
-              }
-
-              applyHeadline(nextHeadline());
-
-              const ROTATE_MS = 30000;
-              const FADE_MS = 520;
-              const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-              let rotateTimer = null;
-              let fadeTimer = null;
-
-              function swapHeadline() {
-                if (fadeTimer) return;
-                if (reduced.matches) {
-                  applyHeadline(nextHeadline());
-                  return;
-                }
-                h1.classList.add("is-changing");
-                fadeTimer = setTimeout(() => {
-                  fadeTimer = null;
-                  applyHeadline(nextHeadline());
-                  if (document.hidden) {
-                    h1.classList.remove("is-changing");
-                  } else {
-                    requestAnimationFrame(() => h1.classList.remove("is-changing"));
-                  }
-                }, FADE_MS);
-              }
-
-              function startRotation() {
-                clearInterval(rotateTimer);
-                rotateTimer = document.hidden ? null : setInterval(swapHeadline, ROTATE_MS);
-              }
-
-              h1.addEventListener("click", () => {
-                swapHeadline();
-                startRotation();
-              });
-
-              document.addEventListener("visibilitychange", startRotation);
-              startRotation();
+              const current = next();
+              layer.firstElementChild.textContent = current[0];
+              layer.lastElementChild.textContent = current[1];
+              window.__noonHeadline = { current, next };
             })();
           </script>
           <p>21 living ambient sounds, custom mixes and a built-in Pomodoro timer — listen right here or keep Noon in your Mac’s menu bar</p>

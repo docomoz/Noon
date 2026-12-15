@@ -1,4 +1,5 @@
 import { NoonAudioEngine, SOUND_ORDER, SOUND_SPECS } from "./audio-engine.js";
+import { initHeadlineRotation } from "./headlines.js";
 
 const $ = selector => document.querySelector(selector);
 const root = document.documentElement;
@@ -906,3 +907,4 @@ document.addEventListener("keydown", event => {
 setupSounds();
 applyTheme();
 updateUI();
+initHeadlineRotation(reducedMotion);
