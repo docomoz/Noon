@@ -178,11 +178,13 @@ nav a:hover, nav a[aria-current] { opacity: 1; }
   content: "";
   background:
     linear-gradient(90deg, rgb(2 11 18 / 45%) 12%, rgb(3 14 23 / 31%) 34%, transparent 52%),
-    linear-gradient(180deg, rgb(3 13 22 / 24%), transparent 26%);
+    linear-gradient(180deg, rgb(3 13 22 / 24%), transparent 26%),
+    linear-gradient(0deg, rgb(4 15 22 / 46%) 0%, rgb(4 15 22 / 14%) 52px, transparent 108px);
 }
 [data-theme="light"] .hero::after {
   background:
-    radial-gradient(ellipse 58% 90% at 8% 50%, #faf6ebed 5%, #faf6eb99 51%, transparent 81%);
+    radial-gradient(ellipse 58% 90% at 8% 50%, #faf6ebed 5%, #faf6eb99 51%, transparent 81%),
+    linear-gradient(0deg, rgb(246 242 232 / 72%) 0%, rgb(246 242 232 / 24%) 52px, transparent 108px);
 }
 .aura {
   opacity: .14;
@@ -271,36 +273,28 @@ h1 em { display: block; }
   letter-spacing: -.006em;
   text-wrap: pretty;
 }
-.credit {
+.colophon {
   position: absolute;
   left: calc((100% - var(--width)) / 2);
-  bottom: 18px;
+  bottom: 22px;
   z-index: 2;
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  padding: 5px 10px;
-  border-radius: 8px;
-  font-size: 11.5px;
-  line-height: 1.2;
-  font-weight: 450;
-  letter-spacing: -.005em;
+  gap: 20px;
+  font-size: 12px;
+  line-height: 1.3;
+  font-weight: 460;
+  letter-spacing: -.004em;
+  color: color-mix(in srgb, var(--ink) 64%, transparent);
+}
+[data-theme="light"] .colophon {
+  color: color-mix(in srgb, var(--ink) 66%, transparent);
+}
+.colophon a {
   white-space: nowrap;
-  color: color-mix(in srgb, var(--ink) 56%, transparent);
-  background: rgb(9 21 28 / 20%);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
 }
-.credit:hover {
-  color: color-mix(in srgb, var(--ink) 88%, transparent);
-  background: rgb(9 21 28 / 34%);
-}
-[data-theme="light"] .credit {
-  color: color-mix(in srgb, var(--ink) 58%, transparent);
-  background: rgb(255 254 248 / 22%);
-}
-[data-theme="light"] .credit:hover {
+.colophon a:hover {
   color: var(--ink);
-  background: rgb(255 254 248 / 40%);
 }
 
 /* Full Web Mixer */
@@ -873,10 +867,13 @@ input[type="range"]:focus-visible { outline-offset: 0; }
   .primary { padding-inline: 16px; min-height: 46px; min-width: 136px; }
   .listen { padding-inline: 14px; min-height: 46px; }
   .player { width: 296px; --side: 15px; }
+  .colophon { gap: 16px; }
   .landscape { left: 50%; }
 }
 @media (max-height: 760px) and (min-width: 761px) {
   :root { --bar-h: 70px; }
+  .hero-inner { padding-bottom: 44px; }
+  .colophon { bottom: 16px; }
   .player { --row: 40px; }
   .transport { height: 60px; }
   .player-foot { height: 48px; }
@@ -912,8 +909,17 @@ input[type="range"]:focus-visible { outline-offset: 0; }
     grid-template-rows: auto auto;
     align-content: center;
     justify-items: center;
-    padding-block: calc(var(--bar-h) + 20px) 52px;
+    padding-block: calc(var(--bar-h) + 20px) 68px;
     gap: 36px;
+  }
+  .colophon {
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 18px;
+    width: var(--width);
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px 18px;
   }
   .intro { width: 100%; text-align: center; }
   .intro .requirements { margin-inline: auto; }
@@ -925,10 +931,14 @@ input[type="range"]:focus-visible { outline-offset: 0; }
   .player { width: min(100%, 342px); max-height: none; --row: 44px; }
   .sounds-scroll { flex: none; height: 280px; }
   .hero::after {
-    background: linear-gradient(180deg, #04111b80 8%, #04111b52 38%, rgb(4 17 27 / 22%) 100%);
+    background:
+      linear-gradient(180deg, #04111b80 8%, #04111b52 38%, rgb(4 17 27 / 22%) 100%),
+      linear-gradient(0deg, rgb(4 15 22 / 52%) 0%, rgb(4 15 22 / 14%) 54px, transparent 108px);
   }
   [data-theme="light"] .hero::after {
-    background: linear-gradient(180deg, #fff8ede6 6%, #fff8ed94 40%, rgb(255 248 237 / 14%) 100%);
+    background:
+      linear-gradient(180deg, #fff8ede6 6%, #fff8ed94 40%, rgb(255 248 237 / 14%) 100%),
+      linear-gradient(0deg, rgb(246 242 232 / 76%) 0%, rgb(246 242 232 / 24%) 54px, transparent 108px);
   }
   .landscape {
     inset: 0;
@@ -942,7 +952,7 @@ input[type="range"]:focus-visible { outline-offset: 0; }
   }
 }
 @media (max-width: 555px) {
-  .hero-inner { padding-block: calc(var(--bar-h) + 14px) 48px; gap: 28px; }
+  .hero-inner { padding-block: calc(var(--bar-h) + 14px) 64px; gap: 28px; }
   .intro > p:not(.requirements):not(.dmg-alt) { max-width: 19em; font-size: 15.5px; }
   .requirements { font-size: 12px; }
   .primary, .listen { font-size: 14px; }
