@@ -32,11 +32,11 @@
   --quiet: #a4b2b9;
   --line: rgb(192 218 231 / 15%);
   --wash: rgb(219 239 255 / 8%);
-  --accent: #ffdaae;
+  --accent: #82cce0;
   --button: #fcf8f0;
   --button-ink: #12222c;
-  --control: #ffdaac;
-  --control-ink: #2a251e;
+  --control: #82cce0;
+  --control-ink: #0e2129;
   --panel: rgb(20 30 39 / 69%);
   --shine: rgb(226 238 250 / 20%);
   --track: rgb(217 230 237 / 23%);
@@ -58,11 +58,11 @@
   --quiet: #4a6061;
   --line: rgb(31 55 60 / 16%);
   --wash: rgb(36 57 58 / 7%);
-  --accent: #885127;
+  --accent: #185c70;
   --button: #163237;
   --button-ink: #fcfaf4;
-  --control: #995724;
-  --control-ink: #fffaf3;
+  --control: #1d6a80;
+  --control-ink: #f7fbfc;
   --panel: rgb(255 254 248 / 78%);
   --shine: rgb(255 255 255 / 86%);
   --track: rgb(33 60 59 / 19%);
@@ -262,12 +262,12 @@ h1 em { display: block; }
   border-radius: 14px;
   color: var(--control-ink);
   background: var(--control);
-  box-shadow: inset 0 1px 0 rgb(255 248 238 / 38%), 0 4px 16px rgb(0 5 10 / 26%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 32%), 0 4px 16px rgb(0 5 10 / 28%);
 }
 .primary svg { width: 15px; height: 15px; }
 .primary:hover { transform: translateY(-1px); background: color-mix(in srgb, var(--control) 90%, white); }
 [data-theme="light"] .primary {
-  box-shadow: inset 0 1px 0 rgb(255 244 230 / 22%), 0 4px 16px rgb(153 87 36 / 26%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 22%), 0 4px 16px rgb(29 106 128 / 28%);
 }
 [data-theme="light"] .primary:hover { background: color-mix(in srgb, var(--control) 88%, black); }
 .primary:focus-visible, .listen:focus-visible { outline-color: var(--ink); }
