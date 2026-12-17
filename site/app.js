@@ -1,6 +1,7 @@
 import { NoonAudioEngine, SOUND_ORDER, SOUND_SPECS } from "./audio-engine.js";
 import { createWaveformMotion } from "./favicon.js";
 import { initHeadlineRotation } from "./headlines.js";
+import { bindLinkTracking, createListeningTracker, setUserProperties, track, trackPlayerControl } from "./analytics.js";
 
 const $ = selector => document.querySelector(selector);
 const root = document.documentElement;
@@ -188,6 +189,7 @@ const state = {
   savedId: initial.savedId,
   customTitle: initial.customTitle,
   fromShare: initial.fromShare,
+  isSharedMix: initial.fromShare,
   levels: { ...initial.levels },
   remembered: { ...initial.levels },
   savedMixes: loadSavedMixes(),
@@ -205,6 +207,22 @@ if (state.savedId && !state.savedMixes.some(m => m.id === state.savedId)) {
 
 const rows = new Map();
 const loading = new Set();
+
+function mixAnalyticsSnapshot() {
+  const entries = Object.entries(state.levels).filter(([, v]) => v > 0.005);
+  entries.sort((a, b) => b[1] - a[1]);
+  const mixKind = state.savedId ? "saved" : state.preset ? "preset" : state.isSharedMix ? "shared" : "custom";
+  const mixId = state.preset ? state.preset.id : mixKind;
+  return {
+    audible: Boolean(state.playing) && !engine.onBreak && engine.volume > 0 && entries.length > 0,
+    mixKind,
+    mixId,
+    soundsCount: entries.length,
+    primarySound: entries[0]?.[0] ?? "none",
+  };
+}
+
+const listening = createListeningTracker(mixAnalyticsSnapshot);
 
 let hasStartedPlayback = false;
 let idleBreathTimer = null;
@@ -432,7 +450,13 @@ function setupSounds() {
       $("#presetsRow"),
       "button",
       `${drawing(preset.icon)}<span>${preset.label}</span>`,
-      () => playMix(preset.levels, { preset })
+      () => {
+        trackPlayerControl("preset", "player_preset_select", {
+          preset_id: preset.id,
+          preset_name: preset.title ?? preset.label,
+        });
+        playMix(preset.levels, { preset }, "preset");
+      }
     );
   }
 
@@ -441,6 +465,7 @@ function setupSounds() {
     const btn = makeElement($("#pomoDurations"), "button", String(mins), () => {
       state.pomoFocusMin = mins;
       writeStorage("pomo_min", String(mins));
+      trackPlayerControl("pomo_duration", "player_pomo_duration", { minutes: mins });
       updateUI();
     });
     btn.dataset.mins = String(mins);
@@ -462,11 +487,30 @@ function setupSounds() {
     row.style.setProperty("--tint", spec.tint);
     const button = row.querySelector("button");
     const slider = row.querySelector("input");
-    button.addEventListener("click", () => changeLevel(id, state.levels[id] ? 0 : rememberedLevel(id)));
+    let sliderStartedOff = null;
+    button.addEventListener("click", () => {
+      const turningOn = !state.levels[id];
+      changeLevel(id, turningOn ? rememberedLevel(id) : 0, "sound_toggle");
+      trackPlayerControl("sound_toggle", "player_sound_toggle", {
+        sound_id: id,
+        action: turningOn ? "on" : "off",
+        active_count: Object.keys(state.levels).length,
+      });
+    });
     slider.addEventListener("input", () => {
+      if (sliderStartedOff === null) sliderStartedOff = !state.levels[id];
       const val = slider.valueAsNumber / 100;
       if (val > 0) state.remembered[id] = val;
-      changeLevel(id, val);
+      changeLevel(id, val, "sound_slider");
+    });
+    slider.addEventListener("change", () => {
+      const wasOff = sliderStartedOff === null ? false : sliderStartedOff;
+      sliderStartedOff = null;
+      trackPlayerControl("sound_slider", "player_sound_volume", {
+        sound_id: id,
+        level_pct: Math.round(slider.valueAsNumber),
+        was_off: wasOff,
+      });
     });
     rows.set(id, { row, button, slider });
   }
@@ -484,7 +528,12 @@ function renderSavedMixes() {
     openBtn.className = "saved-open";
     openBtn.textContent = mix.name;
     openBtn.title = mix.name;
-    openBtn.addEventListener("click", () => playMix(mix.levels, { savedId: mix.id, customTitle: mix.name }));
+    openBtn.addEventListener("click", () => {
+      trackPlayerControl("saved_mix", "player_saved_mix_play", {
+        sounds_count: Object.keys(mix.levels).length,
+      });
+      playMix(mix.levels, { savedId: mix.id, customTitle: mix.name }, "saved_mix");
+    });
 
     const delBtn = document.createElement("button");
     delBtn.className = "saved-del";
@@ -685,21 +734,22 @@ function updateScrollFade() {
   list.classList.toggle("at-bottom", !overflows || list.scrollTop + list.clientHeight >= list.scrollHeight - 4);
 }
 
-function pause() {
+function pause(endedBy = "pause") {
   state.playing = false;
   if (state.pomo && pomoPhaseAt(state.pomo.index) === "focus" && state.pomo.pausedLeftMs == null) {
     state.pomo.pausedLeftMs = pomoRemainingMs(state.pomo);
   }
   if (engine.ctx) engine.setPlaying(false);
+  listening.end(endedBy);
   updateUI();
 }
 
 function playbackError() {
-  pause();
+  pause("playback_error");
   notify("Couldn’t play the sound. Please try again.");
 }
 
-function playMix(levels = state.levels, meta = {}) {
+function playMix(levels = state.levels, meta = {}, source = "play") {
   const hasExplicit = meta.preset !== undefined || meta.savedId !== undefined || meta.customTitle !== undefined;
   let nextLevels = { ...levels };
   let nextPreset = hasExplicit ? (meta.preset ?? null) : state.preset;
@@ -717,6 +767,7 @@ function playMix(levels = state.levels, meta = {}) {
   state.savedId = nextSavedId;
   state.customTitle = nextCustomTitle;
   state.fromShare = false;
+  if (hasExplicit) state.isSharedMix = false;
   state.levels = nextLevels;
   Object.assign(state.remembered, nextLevels);
   state.playing = true;
@@ -728,12 +779,13 @@ function playMix(levels = state.levels, meta = {}) {
 
   persistLastMix();
   updateUI();
+  listening.start(source);
   return engine.applyLevels(nextLevels).catch(playbackError);
 }
 
-function toggleMix() {
-  if (state.playing) pause();
-  else playMix();
+function toggleMix(source = "play") {
+  if (state.playing) pause(source);
+  else playMix(state.levels, {}, source);
 }
 
 function shuffle() {
@@ -754,34 +806,47 @@ function shuffle() {
       break;
     }
   }
-  playMix(picked || { rain: 0.6, cafe: 0.45 }, { preset: null, savedId: null, customTitle: null });
+  const nextLevels = picked || { rain: 0.6, cafe: 0.45 };
+  const primary = Object.entries(nextLevels).sort((a, b) => b[1] - a[1])[0]?.[0] ?? "rain";
+  trackPlayerControl("shuffle", "player_shuffle", {
+    sounds_count: Object.keys(nextLevels).length,
+    primary_sound: primary,
+  });
+  playMix(nextLevels, { preset: null, savedId: null, customTitle: null }, "shuffle");
 }
 
-function changeLevel(id, value) {
+function changeLevel(id, value, source = "sound_toggle") {
   state.preset = null;
   state.savedId = null;
   state.customTitle = null;
   state.fromShare = false;
+  state.isSharedMix = false;
   if (value > 0.005) {
     state.remembered[id] = state.levels[id] = value;
   } else {
     delete state.levels[id];
   }
   persistLastMix();
-  if (!Object.keys(state.levels).length) return pause();
-  if (value > 0.005 && !state.playing) return playMix();
-  if (state.playing) engine.setSoundLevel(id, value).catch(playbackError);
+  if (!Object.keys(state.levels).length) return pause("last_sound_off");
+  if (value > 0.005 && !state.playing) return playMix(state.levels, {}, source);
+  if (state.playing) {
+    engine.setSoundLevel(id, value).catch(playbackError);
+    listening.update();
+  }
   updateUI();
 }
 
 function resetMix() {
+  const previousCount = Object.keys(state.levels).length;
+  trackPlayerControl("reset", "player_reset_mix", { previous_count: previousCount });
   state.levels = {};
   state.preset = null;
   state.savedId = null;
   state.customTitle = null;
   state.fromShare = false;
+  state.isSharedMix = false;
   persistLastMix();
-  pause();
+  pause("reset");
 }
 
 // Save & Share mixes
@@ -791,6 +856,7 @@ function openSaveForm() {
     return;
   }
   state.saving = !state.saving;
+  trackPlayerControl("save_open", "player_save_open", { open: state.saving });
   updateUI();
   if (state.saving) {
     const input = $("#saveMixInput");
@@ -809,6 +875,7 @@ function saveCurrentMix(nameRaw) {
   if (!Object.keys(levels).length) return;
 
   const existing = state.savedMixes.find(m => m.name.toLowerCase() === name.toLowerCase());
+  const isOverwrite = Boolean(existing);
   let id;
   if (existing) {
     existing.levels = levels;
@@ -823,6 +890,11 @@ function saveCurrentMix(nameRaw) {
   state.customTitle = name;
   persistSavedMixes();
   persistLastMix();
+  trackPlayerControl("save_submit", "player_mix_save", {
+    sounds_count: Object.keys(levels).length,
+    is_overwrite: isOverwrite,
+    saved_total: state.savedMixes.length,
+  });
   updateUI();
   notify(`Saved “${name}”`);
 }
@@ -835,6 +907,9 @@ function deleteSavedMix(id) {
   }
   persistSavedMixes();
   persistLastMix();
+  trackPlayerControl("saved_mix_delete", "player_saved_mix_delete", {
+    saved_total: state.savedMixes.length,
+  });
   updateUI();
 }
 
@@ -853,10 +928,21 @@ async function shareMixLink() {
   if (title) url.searchParams.set("name", title);
 
   const link = url.toString();
+  const snap = mixAnalyticsSnapshot();
   try {
     await navigator.clipboard.writeText(link);
+    trackPlayerControl("share", "player_mix_share", {
+      sounds_count: entries.length,
+      mix_kind: snap.mixKind,
+      method: "clipboard",
+    });
     notify("Mix link copied");
   } catch {
+    trackPlayerControl("share", "player_mix_share", {
+      sounds_count: entries.length,
+      mix_kind: snap.mixKind,
+      method: "prompt",
+    });
     prompt("Copy this mix link:", link);
   }
 }
@@ -874,9 +960,10 @@ function startPomodoro() {
     totalMs,
     pausedLeftMs: null,
   };
+  trackPlayerControl("pomo_start", "player_pomo_start", { minutes: state.pomoFocusMin });
   engine.setBreakSilence(false, true);
   if (!state.playing) {
-    playMix();
+    playMix(state.levels, {}, "pomodoro_start");
   } else {
     updateUI();
   }
@@ -884,6 +971,11 @@ function startPomodoro() {
 }
 
 function stopPomodoro() {
+  if (state.pomo) {
+    const phase = pomoPhaseAt(state.pomo.index);
+    const elapsedSec = Math.max(0, Math.round((state.pomo.totalMs - pomoRemainingMs(state.pomo)) / 1000));
+    trackPlayerControl("pomo_stop", "player_pomo_stop", { phase, elapsed_sec: elapsedSec });
+  }
   state.pomo = null;
   clearInterval(pomoTicker);
   pomoTicker = null;
@@ -891,12 +983,22 @@ function stopPomodoro() {
   updateUI();
 }
 
-function advancePomodoroPhase(playCue = true) {
+function advancePomodoroPhase(playCue = true, reason = "auto") {
   if (!state.pomo) return;
   const now = Date.now();
+  const prevPhase = pomoPhaseAt(state.pomo.index);
   const nextIndex = state.pomo.index + 1;
   const nextPhase = pomoPhaseAt(nextIndex);
   const totalMs = pomoDurationMs(state.pomo.focusMin, nextPhase);
+
+  if (reason === "skip") {
+    trackPlayerControl("pomo_skip", "player_pomo_skip", { from_phase: prevPhase, to_phase: nextPhase });
+  } else {
+    track("player_pomo_complete", {
+      completed_phase: prevPhase,
+      minutes: prevPhase === "focus" ? state.pomo.focusMin : prevPhase === "longBreak" ? POMO_LONG_BREAK : POMO_SHORT_BREAK,
+    });
+  }
 
   state.pomo = {
     ...state.pomo,
@@ -912,10 +1014,12 @@ function advancePomodoroPhase(playCue = true) {
   }
   if (isBreak) {
     engine.setBreakSilence(true);
+    listening.end("pomodoro_break");
     notify(nextPhase === "longBreak" ? "Long break — 15 minutes of quiet" : "Break — 5 minutes of quiet");
   } else {
     engine.setBreakSilence(false);
-    if (!state.playing) playMix();
+    if (!state.playing) playMix(state.levels, {}, "pomodoro_resume");
+    else listening.start("pomodoro_resume");
     notify("Back to focus");
   }
   updateUI();
@@ -962,29 +1066,60 @@ setInterval(() => {
 // Event wiring
 let previousVolume = engine.volume || 0.85;
 $("#masterLevel").addEventListener("input", event => {
+  const prev = engine.volume;
   engine.setVolume(event.target.valueAsNumber / 100);
   if (engine.volume) previousVolume = engine.volume;
   writeStorage("volume", String(engine.volume));
+  if (state.playing && !engine.onBreak) {
+    if (prev > 0 && engine.volume === 0) listening.end("mute");
+    else if (prev === 0 && engine.volume > 0) listening.start("master_volume");
+  }
   updateUI();
 });
+$("#masterLevel").addEventListener("change", event => {
+  trackPlayerControl("master_volume", "player_master_volume", {
+    level_pct: Math.round(event.target.valueAsNumber),
+  });
+});
 $("#muteBtn").addEventListener("click", () => {
-  engine.setVolume(engine.volume ? 0 : previousVolume);
+  const muting = Boolean(engine.volume);
+  engine.setVolume(muting ? 0 : previousVolume);
   writeStorage("volume", String(engine.volume));
+  trackPlayerControl("mute", "player_mute_toggle", { muted: muting });
+  if (state.playing && !engine.onBreak) {
+    if (muting) listening.end("mute");
+    else listening.start("unmute");
+  }
   updateUI();
 });
 $("#livingMixBtn").addEventListener("click", () => {
   engine.setLivingMix(!engine.livingMix);
   writeStorage("living", engine.livingMix ? "1" : "0");
+  trackPlayerControl("living_mix", "player_living_mix_toggle", { enabled: engine.livingMix });
   updateUI();
 });
 
-$("#heroListenBtn").addEventListener("click", toggleMix);
-$("#playBtn").addEventListener("click", toggleMix);
+$("#heroListenBtn").addEventListener("click", () => {
+  const action = state.playing ? "pause" : "play";
+  track("hero_listen_click", { action });
+  toggleMix("hero_listen_btn");
+});
+$("#playBtn").addEventListener("click", () => {
+  const action = state.playing ? "pause" : "play";
+  const snap = mixAnalyticsSnapshot();
+  trackPlayerControl("play_btn", "player_play_toggle", {
+    action,
+    mix_kind: snap.mixKind,
+    mix_id: snap.mixId,
+  });
+  toggleMix("player_play_btn");
+});
 $("#shuffleBtn").addEventListener("click", shuffle);
 $("#saveMixBtn").addEventListener("click", openSaveForm);
 $("#shareMixBtn").addEventListener("click", shareMixLink);
 $("#cancelSaveBtn").addEventListener("click", () => {
   state.saving = false;
+  trackPlayerControl("save_cancel", "player_save_cancel", {});
   updateUI();
 });
 $("#saveMixForm").addEventListener("submit", event => {
@@ -993,15 +1128,30 @@ $("#saveMixForm").addEventListener("submit", event => {
 });
 $("#filterAllBtn").addEventListener("click", () => {
   state.filter = "all";
+  trackPlayerControl("filter_tab", "player_filter_change", {
+    filter: "all",
+    active_count: Object.keys(state.levels).length,
+  });
   updateUI();
 });
 $("#filterActiveBtn").addEventListener("click", () => {
   state.filter = "active";
+  trackPlayerControl("filter_tab", "player_filter_change", {
+    filter: "active",
+    active_count: Object.keys(state.levels).length,
+  });
   updateUI();
 });
 $("#clearMixBtn").addEventListener("click", resetMix);
 $("#soundsList").addEventListener("pointerdown", restoreIdleBreath, { passive: true });
-$("#soundsList").addEventListener("scroll", updateScrollFade, { passive: true });
+let soundsListScrolled = false;
+$("#soundsList").addEventListener("scroll", () => {
+  updateScrollFade();
+  if (!soundsListScrolled && $("#soundsList").scrollTop > 24) {
+    soundsListScrolled = true;
+    trackPlayerControl("sounds_scroll", "player_sounds_scroll", {});
+  }
+}, { passive: true });
 window.addEventListener("resize", updateScrollFade, { passive: true });
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
@@ -1014,12 +1164,14 @@ document.addEventListener("visibilitychange", () => {
 });
 
 $("#pomoStartBtn").addEventListener("click", startPomodoro);
-$("#pomoSkipBtn").addEventListener("click", () => advancePomodoroPhase(true));
+$("#pomoSkipBtn").addEventListener("click", () => advancePomodoroPhase(true, "skip"));
 $("#pomoStopBtn").addEventListener("click", stopPomodoro);
 
 $("#themeToggle").addEventListener("click", () => {
   root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
   writeStorage("theme", root.dataset.theme);
+  track("theme_toggle", { theme: root.dataset.theme });
+  setUserProperties({ ui_theme: root.dataset.theme });
   applyTheme();
 });
 
@@ -1032,6 +1184,7 @@ function showMenu(open) {
 menuButton.addEventListener("click", event => {
   const open = !header.classList.contains("open");
   showMenu(open);
+  track("mobile_menu_toggle", { open });
   if (open && event.detail === 0) $("#navigation a").focus();
 });
 document.addEventListener("click", event => {
@@ -1064,7 +1217,7 @@ document.addEventListener("keydown", event => {
   if (event.target.matches("button, input, a") && event.target !== pointerTarget) return;
   event.preventDefault();
   if (event.repeat) return;
-  toggleMix();
+  toggleMix("spacebar");
 });
 
 setupSounds();
@@ -1072,3 +1225,14 @@ applyTheme();
 updateUI();
 initIdleHint();
 initHeadlineRotation(reducedMotion);
+bindLinkTracking();
+setUserProperties({
+  ui_theme: root.dataset.theme,
+  layout_mode: touchLayout.matches ? "touch" : "desktop",
+});
+if (initial.fromShare) {
+  track("shared_mix_open", {
+    sounds_count: Object.keys(initial.levels).length,
+    has_name: Boolean(initial.customTitle),
+  });
+}
