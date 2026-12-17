@@ -246,6 +246,9 @@ h1 em { display: block; }
 }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-block: clamp(18px, 3dvh, 28px) 10px; }
 .primary, .listen {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: inline-flex;
   justify-content: center;
   align-items: center;
@@ -254,6 +257,10 @@ h1 em { display: block; }
   line-height: 1.25;
   font-weight: 550;
   letter-spacing: -.018em;
+}
+.primary > *, .listen > * {
+  position: relative;
+  z-index: 1;
 }
 .primary {
   min-height: 48px;
@@ -264,12 +271,44 @@ h1 em { display: block; }
   background: var(--control);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 32%), 0 4px 16px rgb(0 5 10 / 28%);
 }
+.primary::after {
+  content: "";
+  position: absolute;
+  inset: -30% auto -30% 0;
+  width: 84%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(-130%) skewX(-20deg);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(255 246 226 / 10%) 22%,
+    rgb(255 255 255 / 38%) 48%,
+    rgb(214 246 255 / 24%) 68%,
+    transparent 100%
+  );
+  will-change: transform, opacity;
+}
 .primary svg { width: 15px; height: 15px; }
 .primary:hover { transform: translateY(-1px); background: color-mix(in srgb, var(--control) 90%, white); }
 [data-theme="light"] .primary {
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 22%), 0 4px 16px rgb(29 106 128 / 28%);
 }
+[data-theme="light"] .primary::after {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(164 232 248 / 9%) 22%,
+    rgb(255 255 255 / 24%) 48%,
+    rgb(255 242 214 / 13%) 70%,
+    transparent 100%
+  );
+}
 [data-theme="light"] .primary:hover { background: color-mix(in srgb, var(--control) 88%, black); }
+.actions:not([data-playing="true"]) .primary::after {
+  animation: listen-sheen 10s linear 2s infinite;
+}
 .primary:focus-visible, .listen:focus-visible { outline-color: var(--ink); }
 .listen {
   min-height: 48px;
@@ -278,9 +317,109 @@ h1 em { display: block; }
   color: var(--button-ink);
   background: var(--button);
   box-shadow: 0 4px 16px #0002;
+  transition: color .22s, background-color .22s, transform .22s, opacity .22s, border-color .22s, box-shadow .75s ease;
+}
+.listen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .8s ease;
+  background: linear-gradient(
+    122deg,
+    rgb(255 243 220 / 72%) 0%,
+    rgb(248 251 252 / 24%) 46%,
+    rgb(130 204 224 / 38%) 100%
+  );
+}
+[data-theme="light"] .listen::before {
+  background: linear-gradient(
+    122deg,
+    #142e34 0%,
+    #1b4b58 54%,
+    #256374 100%
+  );
+}
+.listen::after {
+  content: "";
+  position: absolute;
+  inset: -32% auto -32% 0;
+  width: 92%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(-125%) skewX(-26deg);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(104 188 212 / 16%) 22%,
+    rgb(255 255 255 / 68%) 48%,
+    rgb(255 220 162 / 24%) 70%,
+    rgb(130 204 224 / 9%) 86%,
+    transparent 100%
+  );
+  will-change: transform, opacity;
+}
+[data-theme="light"] .listen::after {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(130 204 224 / 13%) 22%,
+    rgb(255 255 255 / 26%) 48%,
+    rgb(255 230 184 / 17%) 70%,
+    transparent 100%
+  );
+}
+.actions[data-playing="true"] .listen {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 72%), 0 4px 18px rgb(130 204 224 / 20%), 0 4px 16px #0002;
+}
+[data-theme="light"] .actions[data-playing="true"] .listen {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 20%), 0 4px 18px rgb(22 50 55 / 26%);
+}
+.actions[data-playing="true"] .listen::before {
+  opacity: 1;
+}
+.actions[data-playing="true"] .listen::after {
+  animation: download-sheen 10s linear 2.4s infinite;
 }
 .listen svg { width: 17px; height: 17px; margin-top: -1px; }
 .listen:hover { transform: translateY(-1px); }
+@keyframes listen-sheen {
+  0% {
+    transform: translateX(-130%) skewX(-20deg);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.38, 0, 0.28, 1);
+  }
+  4% {
+    opacity: 1;
+  }
+  15.5% {
+    opacity: 1;
+  }
+  20%, 100% {
+    transform: translateX(190%) skewX(-20deg);
+    opacity: 0;
+  }
+}
+@keyframes download-sheen {
+  0% {
+    transform: translateX(-125%) skewX(-26deg);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.36, 0, 0.26, 1);
+  }
+  4.5% {
+    opacity: 1;
+  }
+  18% {
+    opacity: 1;
+  }
+  23%, 100% {
+    transform: translateX(175%) skewX(-26deg);
+    opacity: 0;
+  }
+}
 .intro .dmg-alt {
   margin-bottom: 10px;
   color: color-mix(in srgb, var(--ink) 62%, transparent);

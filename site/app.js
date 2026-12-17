@@ -497,6 +497,7 @@ function updateUI() {
   const audible = Boolean(playing) && !engine.onBreak && engine.volume > 0 && activeCount > 0;
   const mixIcon = playing ? "pause" : "play";
   document.body.classList.toggle("playing", Boolean(playing) && !engine.onBreak);
+  $(".actions").dataset.playing = String(Boolean(playing));
   waveformMotion.setPlaying(audible);
   updateLight();
 
