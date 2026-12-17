@@ -1,6 +1,6 @@
 # Noon Privacy Policy
 
-_Last updated: December 10, 2026_
+_Last updated: December 17, 2026_
 
 Noon sends anonymous usage statistics so we can see how the app is used and make it better. Nothing in them identifies you.
 
@@ -11,6 +11,7 @@ Noon sends anonymous usage statistics so we can see how the app is used and make
 - Your settings — volumes, saved mixes, theme, backdrop, accent color — stay on your Mac in the standard macOS preferences storage and are removed together with the app.
 - The version downloaded from GitHub also checks for updates: it reads the update feed on GitHub and downloads new versions from GitHub Releases.
 - The GitHub link in the About window opens in your browser; GitHub's own privacy policy applies there.
+- **Website (noonsound.com):** the website uses Google Analytics 4 to measure audience, link and download clicks, and interactions with the web mixer (which controls and sounds are used and for how long). Custom mix names are never sent. Google Analytics uses cookies and processes data under [Google's Privacy Policy](https://policies.google.com/privacy). The macOS app itself does not use Google Analytics.
 
 Questions: use the [support page](https://github.com/docomoz/Noon/issues).
 
@@ -20,7 +21,7 @@ Developer: Maksim Berezkin.
 
 # Политика конфиденциальности Noon
 
-_Последнее обновление: 10 декабря 2026 г._
+_Последнее обновление: 17 декабря 2026 г._
 
 Noon отправляет анонимную статистику использования — чтобы понимать, как пользуются приложением, и делать его лучше. По ней нельзя узнать, кто вы.
 
@@ -31,6 +32,7 @@ Noon отправляет анонимную статистику использ
 - Ваши настройки — громкости, сохранённые миксы, тема, подложка, акцентный цвет — хранятся только на вашем Mac, в стандартном хранилище настроек macOS, и удаляются вместе с приложением.
 - Версия, скачанная с GitHub, ещё проверяет обновления: читает ленту обновлений на GitHub и скачивает новые версии из GitHub Releases.
 - Ссылка на GitHub в окне «О программе» открывается в вашем браузере; на сайте GitHub действует политика конфиденциальности GitHub.
+- **Сайт (noonsound.com):** на сайте используется Google Analytics 4 для оценки аудитории, переходов по ссылкам и скачиваний, а также взаимодействий с веб-микшером (какие контролы и звуки используются и сколько длится прослушивание). Названия пользовательских миксов в аналитику не передаются. Google Analytics использует файлы cookie и обрабатывает данные в соответствии с [Политикой конфиденциальности Google](https://policies.google.com/privacy). В самом macOS-приложении Google Analytics отсутствует.
 
 Вопросы — через [страницу поддержки](https://github.com/docomoz/Noon/issues).
 
