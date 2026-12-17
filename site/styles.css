@@ -35,6 +35,8 @@
   --accent: #ffdaae;
   --button: #fcf8f0;
   --button-ink: #12222c;
+  --control: #ffdaac;
+  --control-ink: #2a251e;
   --panel: rgb(20 30 39 / 69%);
   --shine: rgb(226 238 250 / 20%);
   --track: rgb(217 230 237 / 23%);
@@ -59,6 +61,8 @@
   --accent: #885127;
   --button: #163237;
   --button-ink: #fcfaf4;
+  --control: #995724;
+  --control-ink: #fffaf3;
   --panel: rgb(255 254 248 / 78%);
   --shine: rgb(255 255 255 / 86%);
   --track: rgb(33 60 59 / 19%);
@@ -256,31 +260,27 @@ h1 em { display: block; }
   min-width: 154px;
   padding: 0 22px;
   border-radius: 14px;
+  color: var(--control-ink);
+  background: var(--control);
+  box-shadow: inset 0 1px 0 rgb(255 248 238 / 38%), 0 4px 16px rgb(0 5 10 / 26%);
+}
+.primary svg { width: 15px; height: 15px; }
+.primary:hover { transform: translateY(-1px); background: color-mix(in srgb, var(--control) 90%, white); }
+[data-theme="light"] .primary {
+  box-shadow: inset 0 1px 0 rgb(255 244 230 / 22%), 0 4px 16px rgb(153 87 36 / 26%);
+}
+[data-theme="light"] .primary:hover { background: color-mix(in srgb, var(--control) 88%, black); }
+.primary:focus-visible, .listen:focus-visible { outline-color: var(--ink); }
+.listen {
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 14px;
   color: var(--button-ink);
   background: var(--button);
   box-shadow: 0 4px 16px #0002;
 }
-.primary svg { width: 15px; height: 15px; }
-.primary:hover { transform: translateY(-1px); }
-.primary:focus-visible, .listen:focus-visible { outline-color: var(--ink); }
-.listen {
-  min-height: 48px;
-  padding: 0 18px;
-  border-radius: 14px;
-  color: #17242b;
-  background: #f0c28a;
-  border: 1px solid rgb(255 244 228 / 38%);
-  box-shadow: inset 0 1px 0 rgb(255 248 238 / 45%), 0 4px 18px rgb(0 5 10 / 32%);
-}
 .listen svg { width: 17px; height: 17px; margin-top: -1px; }
-.listen:hover { transform: translateY(-1px); background: #f7cfa0; color: #17242b; }
-[data-theme="light"] .listen {
-  color: #fffaf3;
-  background: #995724;
-  border-color: rgb(120 62 18 / 28%);
-  box-shadow: inset 0 1px 0 rgb(255 244 230 / 22%), 0 4px 16px rgb(153 87 36 / 26%);
-}
-[data-theme="light"] .listen:hover { background: #874b1d; color: #fffaf3; }
+.listen:hover { transform: translateY(-1px); }
 .intro .dmg-alt {
   margin-bottom: 10px;
   color: color-mix(in srgb, var(--ink) 62%, transparent);
@@ -333,8 +333,6 @@ h1 em { display: block; }
 .player {
   --side: 18px;
   --row: 44px;
-  --control: #ffdaac;
-  --control-ink: #2a251e;
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -386,8 +384,6 @@ h1 em { display: block; }
   animation: aurora-drift 18s ease-in-out infinite alternate;
 }
 [data-theme="light"] .player {
-  --control: #995724;
-  --control-ink: #fffaf3;
   box-shadow:
     inset 0 0 0 1px rgb(255 255 255 / 92%),
     inset 0 1px 0 rgb(255 255 255 / 98%),
