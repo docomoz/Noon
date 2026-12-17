@@ -206,6 +206,147 @@ if (state.savedId && !state.savedMixes.some(m => m.id === state.savedId)) {
 const rows = new Map();
 const loading = new Set();
 
+let hasStartedPlayback = false;
+let idleBreathTimer = null;
+let idleBreathRaf = null;
+let idleBreathEntries = [];
+
+function restoreIdleBreath() {
+  if (idleBreathRaf) {
+    cancelAnimationFrame(idleBreathRaf);
+    idleBreathRaf = null;
+  }
+  for (const { id, slider } of idleBreathEntries) {
+    slider.removeAttribute("step");
+    slider.classList.remove("idle-breathing");
+    slider.style.removeProperty("--idle-glow");
+    const level = state.levels[id] || 0;
+    paintRange(slider, level > 0.001 ? level : rememberedLevel(id));
+  }
+  idleBreathEntries = [];
+}
+
+function stopIdleHint() {
+  clearTimeout(idleBreathTimer);
+  idleBreathTimer = null;
+  restoreIdleBreath();
+  const shell = $("#mixerShell");
+  if (shell) shell.dataset.idleHint = "false";
+}
+
+function scheduleIdleBreath(delayMs, gentle) {
+  clearTimeout(idleBreathTimer);
+  if (hasStartedPlayback || state.playing || reducedMotion.matches || document.hidden) {
+    idleBreathTimer = null;
+    return;
+  }
+  idleBreathTimer = setTimeout(() => {
+    idleBreathTimer = null;
+    runIdleSliderBreath(gentle);
+    scheduleIdleBreath(10000, true);
+  }, delayMs);
+}
+
+function runIdleSliderBreath(gentle = false) {
+  if (hasStartedPlayback || state.playing || reducedMotion.matches || document.hidden) return;
+  restoreIdleBreath();
+
+  const list = $("#soundsList");
+  const listTop = list ? list.scrollTop : 0;
+  const listBottom = listTop + (list ? list.clientHeight : 0);
+  const offsets = gentle ? [5.5, -4.5, 5.5, 4.5, -4] : [8.5, -6.5, 8, 6.5, -5.5];
+  const entries = [];
+  for (const id of SOUND_ORDER) {
+    if (entries.length >= offsets.length) break;
+    const level = state.levels[id] || 0;
+    if (level <= 0.001) continue;
+    const entry = rows.get(id);
+    if (!entry || entry.row.hidden) continue;
+    if (list && list.clientHeight > 0) {
+      const top = entry.row.offsetTop;
+      const bottom = top + entry.row.offsetHeight;
+      if (bottom <= listTop + 4 || top >= listBottom - 16) continue;
+    }
+    const base = level * 100;
+    let delta = offsets[entries.length];
+    if (base + delta > 96) delta = -Math.abs(delta);
+    else if (base + delta < 6) delta = Math.abs(delta);
+    entries.push({
+      id,
+      slider: entry.slider,
+      base,
+      delta,
+      delay: entries.length * 165,
+      duration: gentle ? 1900 : 1750,
+    });
+  }
+  if (!entries.length) return;
+
+  // When only one active channel is visible above the scroll fold (e.g. Rain in Rainy Café),
+  // give it a gentle two-way Living Mix sway on first load so the motion reads clearly.
+  const soloSway = entries.length === 1 && !gentle;
+  if (soloSway) {
+    entries[0].delta = 10;
+    entries[0].duration = 2400;
+  }
+
+  idleBreathEntries = entries;
+  for (const { slider } of entries) {
+    slider.step = "any";
+    slider.classList.add("idle-breathing");
+    slider.style.setProperty("--idle-glow", "0%");
+  }
+
+  const maxGlow = gentle ? 24 : 34;
+  const totalMs = entries[entries.length - 1].delay + entries[entries.length - 1].duration;
+  const start = performance.now();
+
+  function tick(now) {
+    if (hasStartedPlayback || state.playing || document.hidden || reducedMotion.matches) {
+      restoreIdleBreath();
+      return;
+    }
+    const elapsed = now - start;
+    for (const item of entries) {
+      const p = (elapsed - item.delay) / item.duration;
+      if (p <= 0 || p >= 1) {
+        const rest = Math.round(item.base);
+        item.slider.value = rest;
+        item.slider.style.setProperty("--value", rest + "%");
+        item.slider.style.setProperty("--idle-glow", "0%");
+        continue;
+      }
+      const env = Math.sin(Math.PI * p);
+      const wave = soloSway
+        ? Math.sin(2 * Math.PI * p) * env
+        : 0.5 * (1 - Math.cos(2 * Math.PI * p));
+      const glow = soloSway ? env : wave;
+      const val = Math.max(2, Math.min(98, item.base + item.delta * wave));
+      const formatted = val.toFixed(2);
+      item.slider.value = formatted;
+      item.slider.style.setProperty("--value", formatted + "%");
+      item.slider.style.setProperty("--idle-glow", (glow * maxGlow).toFixed(1) + "%");
+    }
+    if (elapsed < totalMs) {
+      idleBreathRaf = requestAnimationFrame(tick);
+    } else {
+      restoreIdleBreath();
+    }
+  }
+  idleBreathRaf = requestAnimationFrame(tick);
+}
+
+function initIdleHint() {
+  const shell = $("#mixerShell");
+  if (!shell) return;
+  if (hasStartedPlayback || state.playing || reducedMotion.matches) {
+    stopIdleHint();
+    return;
+  }
+  shell.dataset.idleHint = "true";
+  scheduleIdleBreath(750, false);
+}
+
 function label(selector, value) {
   const el = $(selector);
   if (el) el.setAttribute("aria-label", value);
@@ -436,6 +577,7 @@ function updatePomodoroUI() {
 }
 
 function updateUI() {
+  restoreIdleBreath();
   const activeCount = Object.keys(state.levels).length;
 
   // Built-in presets highlight
@@ -498,6 +640,12 @@ function updateUI() {
   const mixIcon = playing ? "pause" : "play";
   document.body.classList.toggle("playing", Boolean(playing) && !engine.onBreak);
   $(".actions").dataset.playing = String(Boolean(playing));
+  if (playing) {
+    hasStartedPlayback = true;
+    stopIdleHint();
+  } else if (reducedMotion.matches) {
+    stopIdleHint();
+  }
   waveformMotion.setPlaying(audible);
   updateLight();
 
@@ -852,8 +1000,18 @@ $("#filterActiveBtn").addEventListener("click", () => {
   updateUI();
 });
 $("#clearMixBtn").addEventListener("click", resetMix);
+$("#soundsList").addEventListener("pointerdown", restoreIdleBreath, { passive: true });
 $("#soundsList").addEventListener("scroll", updateScrollFade, { passive: true });
 window.addEventListener("resize", updateScrollFade, { passive: true });
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    restoreIdleBreath();
+    clearTimeout(idleBreathTimer);
+    idleBreathTimer = null;
+  } else if (!hasStartedPlayback && !state.playing && !reducedMotion.matches) {
+    scheduleIdleBreath(2000, true);
+  }
+});
 
 $("#pomoStartBtn").addEventListener("click", startPomodoro);
 $("#pomoSkipBtn").addEventListener("click", () => advancePomodoroPhase(true));
@@ -912,4 +1070,5 @@ document.addEventListener("keydown", event => {
 setupSounds();
 applyTheme();
 updateUI();
+initIdleHint();
 initHeadlineRotation(reducedMotion);

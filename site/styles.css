@@ -545,6 +545,7 @@ h1 em { display: block; }
 }
 .transport { height: 70px; flex-shrink: 0; display: flex; align-items: center; gap: 10px; }
 #playBtn {
+  position: relative;
   width: 42px;
   height: 42px;
   flex-shrink: 0;
@@ -553,6 +554,57 @@ h1 em { display: block; }
   color: var(--control-ink);
   display: grid;
   place-items: center;
+}
+#playBtn::before,
+#playBtn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  border: 1.5px solid color-mix(in srgb, var(--control) 60%, transparent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--control) 20%, transparent);
+  will-change: transform, opacity;
+}
+[data-theme="light"] #playBtn::before,
+[data-theme="light"] #playBtn::after {
+  border-color: color-mix(in srgb, var(--control) 48%, transparent);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--control) 14%, transparent);
+}
+.player[data-idle-hint="true"] #playBtn::before {
+  animation: play-ripple 10s linear 1s infinite;
+}
+.player[data-idle-hint="true"] #playBtn::after {
+  animation: play-ripple-soft 10s linear 1.48s infinite;
+}
+@keyframes play-ripple {
+  0% {
+    transform: scale(1);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+  3.5% {
+    opacity: .66;
+  }
+  22%, 100% {
+    transform: scale(1.48);
+    opacity: 0;
+  }
+}
+@keyframes play-ripple-soft {
+  0% {
+    transform: scale(1);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+  3.5% {
+    opacity: .36;
+  }
+  20%, 100% {
+    transform: scale(1.38);
+    opacity: 0;
+  }
 }
 #playBtn:hover { transform: scale(1.055); }
 #playBtn:active { transform: scale(.97); }
@@ -996,6 +1048,11 @@ input[type="range"]:focus-visible { outline-offset: 0; }
     radial-gradient(18px 7px at var(--breath) center, color-mix(in srgb, var(--control) 38%, transparent), transparent),
     var(--rail) center / 100% 2.5px no-repeat;
   transition: --breath .75s linear;
+}
+.active input.idle-breathing {
+  background:
+    radial-gradient(20px 8px at var(--value) center, color-mix(in srgb, var(--control) var(--idle-glow, 0%), transparent), transparent),
+    var(--rail) center / 100% 2.5px no-repeat;
 }
 
 #notice:not(:empty) {
