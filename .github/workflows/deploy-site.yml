@@ -1,0 +1,74 @@
+name: Deploy Noon site to VPS
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "site/**"
+      - "web/**"
+      - ".github/workflows/deploy-site.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: "deploy-noon-site"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Run web server and stats tests
+        run: npm --prefix web test
+
+      - name: Package VPS release
+        run: |
+          node web/scripts/package-vps.mjs /tmp/noon-site.tar.gz
+          sha256sum /tmp/noon-site.tar.gz | awk '{print $1}' > /tmp/noon-site.sha256
+
+      - name: Deploy to VPS
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_HOST_KEY: ${{ secrets.VPS_HOST_KEY }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$VPS_HOST_KEY" > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+          trap 'rm -f ~/.ssh/deploy_key /tmp/noon-site.tar.gz /tmp/noon-site.sha256' EXIT
+
+          LOCAL_SHA=$(cat /tmp/noon-site.sha256)
+          SSH_OPTS=(-i ~/.ssh/deploy_key -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts)
+
+          scp "${SSH_OPTS[@]}" /tmp/noon-site.tar.gz "root@${VPS_HOST}:/tmp/noon-site-ci.tar.gz"
+          ssh "${SSH_OPTS[@]}" "root@${VPS_HOST}" "LOCAL_SHA=${LOCAL_SHA} sh -s" <<'REMOTE'
+          set -eu
+          REMOTE_SHA=$(sha256sum /tmp/noon-site-ci.tar.gz | awk '{print $1}')
+          test "$LOCAL_SHA" = "$REMOTE_SHA"
+          WORKDIR=$(mktemp -d /tmp/noon-site-ci.XXXXXX)
+          trap 'rm -rf "$WORKDIR" /tmp/noon-site-ci.tar.gz' EXIT
+          tar -xzf /tmp/noon-site-ci.tar.gz -C "$WORKDIR"
+          sh "$WORKDIR/web/deploy/install.sh"
+          systemctl is-active --quiet noon-site.service
+          REMOTE
+
+      - name: Verify live site and /stats
+        run: |
+          set -euo pipefail
+          test "$(curl -sS -o /dev/null -w '%{http_code}' https://noonsound.com/)" = "200"
+          test "$(curl -sS -o /dev/null -w '%{http_code}' 'https://noonsound.com/assets/og-image.png?v=2')" = "200"
+          test "$(curl -sS -r 0-511 -o /dev/null -w '%{http_code}' https://noonsound.com/audio/rain.mp3)" = "206"
+          test "$(curl -sS -o /dev/null -w '%{http_code}' https://noonsound.com/stats)" = "401"

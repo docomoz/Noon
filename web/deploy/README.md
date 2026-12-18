@@ -2,7 +2,11 @@
 
 This bundle serves the static `site/` web mixer together with the password-protected `/stats` Google Analytics 4 dashboard on an Ubuntu VPS behind Caddy (`127.0.0.1:4175`).
 
-## Build and package
+## Automatic deploy
+
+Pushing changes under `site/` or `web/` to `main` triggers `.github/workflows/deploy-site.yml`, which runs `npm --prefix web test`, packages the release archive, uploads it to the VPS over SSH (`VPS_HOST`, `VPS_HOST_KEY`, `VPS_SSH_KEY`), installs it atomically via `web/deploy/install.sh`, and verifies live endpoints (`/` 200, OG image 200, audio Range 206, `/stats` 401).
+
+## Manual build and package
 
 ```sh
 npm --prefix web test
