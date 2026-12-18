@@ -59,7 +59,17 @@ const TRAFFIC = [
   { name: 'averageSessionDuration' },
 ];
 
+const DOWNLOAD_EVENTS = ['click_app_store', 'click_dmg_download'];
 const onlyOurEvents = { filter: { fieldName: 'eventName', inListFilter: { values: EVENTS } } };
+const onlyDownloadEvents = { filter: { fieldName: 'eventName', inListFilter: { values: DOWNLOAD_EVENTS } } };
+const onlyMacDownloadEvents = {
+  andGroup: {
+    expressions: [
+      { filter: { fieldName: 'operatingSystem', stringFilter: { matchType: 'EXACT', value: 'Macintosh' } } },
+      onlyDownloadEvents,
+    ],
+  },
+};
 const range = (startDate, endDate = 'today') => [{ startDate, endDate }];
 // noonsound.com GA4 tracking started in December 2026
 const LAUNCH = '2026-12-01';
@@ -131,6 +141,8 @@ function breakdownReports(dateRanges) {
     campaigns: { dateRanges, dimensions: [{ name: 'sessionCampaignName' }], metrics: [{ name: 'sessions' }, { name: 'activeUsers' }], limit: 100, orderBys: by('sessions') },
     pages: { dateRanges, dimensions: [{ name: 'pagePath' }], metrics: [{ name: 'screenPageViews' }, { name: 'activeUsers' }], limit: 200, orderBys: by('screenPageViews') },
     events: { dateRanges, dimensions: [{ name: 'eventName' }], metrics: [{ name: 'eventCount' }, { name: 'activeUsers' }], dimensionFilter: onlyOurEvents, limit: 100, orderBys: by('eventCount') },
+    downloadUsers: { dateRanges, metrics: [{ name: 'activeUsers' }], dimensionFilter: onlyDownloadEvents },
+    macDownloadUsers: { dateRanges, metrics: [{ name: 'activeUsers' }], dimensionFilter: onlyMacDownloadEvents },
     os: { dateRanges, dimensions: [{ name: 'operatingSystem' }], metrics: [{ name: 'activeUsers' }, { name: 'sessions' }], limit: 50, orderBys: by('activeUsers') },
     browsers: { dateRanges, dimensions: [{ name: 'browser' }], metrics: [{ name: 'activeUsers' }], limit: 100, orderBys: by('activeUsers') },
     devices: { dateRanges, dimensions: [{ name: 'deviceCategory' }], metrics: [{ name: 'activeUsers' }], orderBys: by('activeUsers') },
@@ -171,7 +183,17 @@ function mergeNormalizedPages(items) {
   return [...byPath.values()].sort((a, b) => b.views - a.views || b.activeUsers - a.activeUsers);
 }
 
+function perPeriodCount(rows, periods = PERIODS) {
+  return Object.fromEntries(periods.map((p) => {
+    const row = (rows ?? []).find((r) => (r.dateRange ?? p) === p);
+    return [p, row?.activeUsers ?? 0];
+  }));
+}
+
 function perPeriod(rows, kind, periods = PERIODS) {
+  if (kind === 'downloadUsers' || kind === 'macDownloadUsers') {
+    return perPeriodCount(rows, periods);
+  }
   return Object.fromEntries(periods.map((p) => {
     let list = (rows ?? [])
       .filter((r) => (r.dateRange ?? p) === p)
@@ -251,6 +273,8 @@ export function shape(r) {
     campaigns: perPeriod(r.campaigns, 'campaigns'),
     pages: perPeriod(r.pages, 'pages'),
     events: perPeriod(r.events, 'events'),
+    downloadUsers: perPeriodCount(r.downloadUsers),
+    macDownloadUsers: perPeriodCount(r.macDownloadUsers),
     os: perPeriod(r.os, 'os'),
     browsers: perPeriod(r.browsers, 'browsers'),
     devices: perPeriod(r.devices, 'devices'),
@@ -316,7 +340,7 @@ export function createGa({ property, keyFile, fetchImpl = fetch, now = Date.now 
     return post(fetchImpl, `${API}/properties/${propertyId}:${method}`, JSON.stringify(body), auth);
   }
 
-  const OPTIONAL_REPORTS = new Set(['hourEvents', 'campaigns']);
+  const OPTIONAL_REPORTS = new Set(['hourEvents', 'campaigns', 'downloadUsers', 'macDownloadUsers']);
   const GEO_REPORTS = new Set(['countries', 'cities']);
 
   async function load() {

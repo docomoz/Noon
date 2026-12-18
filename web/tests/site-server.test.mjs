@@ -72,6 +72,8 @@ test('shape joins Noon traffic, mixer/download events, pages, campaigns, and hou
       { dateRange: 'today', pagePath: '/?mix=cafe', screenPageViews: 90, activeUsers: 72 },
     ],
     events: [{ dateRange: 'today', eventName: 'listening_start', eventCount: 53, activeUsers: 44 }],
+    downloadUsers: [{ dateRange: 'today', activeUsers: 17 }],
+    macDownloadUsers: [{ dateRange: 'today', activeUsers: 13 }],
     os: [{ dateRange: 'today', operatingSystem: 'Macintosh', activeUsers: 51, sessions: 64 }],
     browsers: [{ dateRange: 'today', browser: 'Safari', activeUsers: 42 }],
     devices: [{ dateRange: 'today', deviceCategory: 'desktop', activeUsers: 66 }],
@@ -90,6 +92,8 @@ test('shape joins Noon traffic, mixer/download events, pages, campaigns, and hou
   assert.equal(shaped.hours[14].events.listening_start, 11);
   assert.deepEqual(shaped.campaigns.today, [{ name: 'producthunt_launch', sessions: 19, activeUsers: 16 }]);
   assert.deepEqual(shaped.pages.today, [{ path: '/', views: 102, activeUsers: 72 }]);
+  assert.equal(shaped.downloadUsers.today, 17);
+  assert.equal(shaped.macDownloadUsers.today, 13);
   assert.equal(shaped.realtime, 5);
 });
 
@@ -142,6 +146,12 @@ test('createGa signs RS256 JWT, caches snapshot, degrades on geo failure, and ca
     if (dimNames.includes('countryId') && !dimNames.includes('city')) {
       return new Response(JSON.stringify(mockReport(['countryId', 'country'], ['activeUsers'], [[['US', 'United States'], [14]]], { metadata: { subjectToThresholding: true } })), { status: 200 });
     }
+    if (dimNames.length === 0 && body.dimensionFilter?.andGroup) {
+      return new Response(JSON.stringify(mockReport([], ['activeUsers'], [[[], [4]]])), { status: 200 });
+    }
+    if (dimNames.length === 0 && body.dimensionFilter?.filter?.fieldName === 'eventName') {
+      return new Response(JSON.stringify(mockReport([], ['activeUsers'], [[[], [7]]])), { status: 200 });
+    }
     return new Response(JSON.stringify(mockReport(dimNames, (body.metrics || []).map((m) => m.name), [])), { status: 200 });
   };
 
@@ -173,6 +183,8 @@ test('createGa signs RS256 JWT, caches snapshot, degrades on geo failure, and ca
     const bd1 = await ga.breakdown('2026-12-01', '2026-12-07');
     assert.equal(bd1.geoError, null);
     assert.equal(bd1.geoThresholded, true);
+    assert.equal(bd1.downloadUsers, 7);
+    assert.equal(bd1.macDownloadUsers, 4);
     assert.deepEqual(bd1.countries, [{ code: 'US', name: 'United States', activeUsers: 14 }]);
     const callsAfterBd = reportCalls;
     await ga.breakdown('2026-12-01', '2026-12-07');

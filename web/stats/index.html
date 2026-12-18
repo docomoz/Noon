@@ -1236,7 +1236,7 @@
 <main class="wrap">
   <div id="view"></div>
   <footer>
-    Данные Google Analytics 4 по noonsound.com, обновляются раз в&nbsp;10&nbsp;минут. Посетители за&nbsp;неделю и&nbsp;месяц&nbsp;— уникальные, без&nbsp;повторов. «Слушали в&nbsp;браузере» считает запуски реального воспроизведения в&nbsp;веб-миксере (<code>listening_start</code>), а&nbsp;«Скачать для&nbsp;Mac» объединяет переходы в&nbsp;Mac App Store и&nbsp;прямые скачивания <code>.dmg</code>. Срезы по&nbsp;воронке, источникам, платформам и&nbsp;географии относятся к&nbsp;выбранному периоду. Время московское.
+    Данные Google Analytics 4 по noonsound.com, обновляются раз в&nbsp;10&nbsp;минут. Посетители за&nbsp;неделю и&nbsp;месяц&nbsp;— уникальные, без&nbsp;повторов. «Слушали в&nbsp;браузере» считает запуски реального воспроизведения в&nbsp;веб-миксере (<code>listening_start</code>), а&nbsp;«% Mac»&nbsp;— долю уникальных посетителей с&nbsp;macOS, нажавших хотя&nbsp;бы одну кнопку скачивания (Mac App Store или&nbsp;<code>.dmg</code>; это клики, не&nbsp;установки). Срезы по&nbsp;воронке, источникам, платформам и&nbsp;географии относятся к&nbsp;выбранному периоду. Время московское.
   </footer>
 </main>
 
@@ -1481,6 +1481,8 @@ function resolveBreakdown(kind, key) {
         campaigns: ga.campaigns?.[current] ?? [],
         pages: ga.pages?.[current] ?? [],
         events: ga.events?.[current] ?? [],
+        downloadUsers: ga.downloadUsers?.[current] ?? null,
+        macDownloadUsers: ga.macDownloadUsers?.[current] ?? null,
         os: ga.os?.[current] ?? [],
         browsers: ga.browsers?.[current] ?? [],
         devices: ga.devices?.[current] ?? [],
@@ -1519,7 +1521,7 @@ function kpiGrid(row, realtime, trendHtml, bd) {
   const appStore = ev(row, 'click_app_store');
   const dmg = ev(row, 'click_dmg_download');
   const downloads = appStore + dmg;
-  const dlUsersApprox = (byEvent.get('click_app_store')?.activeUsers ?? appStore) + (byEvent.get('click_dmg_download')?.activeUsers ?? dmg);
+  const macDownloadUsers = bd?.macDownloadUsers ?? null;
 
   const milestones = ev(row, 'listening_milestone');
   const pomoStarts = ev(row, 'player_pomo_start');
@@ -1541,11 +1543,9 @@ function kpiGrid(row, realtime, trendHtml, bd) {
     ? `${pct(listenUsers, row.activeUsers)} от посетителей · ${n(listenUsers)} чел.`
     : `${pct(listenStarts, row.activeUsers)} · касаний: ${n(firstTouches)}`;
 
-  const macConv = macUsers > 0 && dlUsersApprox <= macUsers
-    ? ` · ${pct(dlUsersApprox, macUsers)}\u00A0Mac`
-    : row.activeUsers > 0
-      ? ` · ${pct(downloads, row.activeUsers)}`
-      : '';
+  const macConv = macUsers > 0 && macDownloadUsers != null
+    ? ` · ${pct(macDownloadUsers, macUsers)}\u00A0Mac`
+    : '';
   const downloadSub = `Store: ${n(appStore)} · DMG: ${n(dmg)}${macConv}`;
 
   const badgeHtml = realtime != null
@@ -1770,10 +1770,16 @@ function funnelCard(row, bd) {
   const listened = usersOf('listening_start');
   const milestoneUsers = usersOf('listening_milestone');
   const pomoUsers = usersOf('player_pomo_start');
-  const appStoreUsers = usersOf('click_app_store');
-  const dmgUsers = usersOf('click_dmg_download');
   const downloadEvents = countOf('click_app_store') + countOf('click_dmg_download');
-  const downloadUsersEst = Math.min(total || (appStoreUsers + dmgUsers), appStoreUsers + dmgUsers);
+  const downloadUsers = bd?.downloadUsers != null
+    ? bd.downloadUsers
+    : Math.max(usersOf('click_app_store'), usersOf('click_dmg_download'));
+  const macUsers = bd?.os?.find((x) => x.name === 'Macintosh')?.activeUsers ?? 0;
+  const macDownloadUsers = bd?.macDownloadUsers ?? null;
+  const dlSubParts = [`App Store: ${n(countOf('click_app_store'))}`, `DMG: ${n(countOf('click_dmg_download'))}`];
+  if (macUsers > 0 && macDownloadUsers != null) {
+    dlSubParts.push(`${pct(macDownloadUsers, macUsers)} от Mac (${n(macDownloadUsers)}/${n(macUsers)})`);
+  }
 
   const steps = [
     { name: 'Зашли на noonsound.com', sub: `${n(row.sessions)} виз.`, val: total, base: total, tone: 'ink', unit: 'чел.' },
@@ -1781,7 +1787,7 @@ function funnelCard(row, bd) {
     { name: 'Запустили звук', sub: `${n(countOf('listening_start'))} запусков`, val: listened, base: total, tone: 'listen', unit: 'чел.' },
     { name: 'Слушали ≥ 10 сек', sub: `${n(countOf('listening_milestone'))} рубежей`, val: milestoneUsers, base: total, tone: 'deep', unit: 'чел.' },
     { name: 'Запустили Pomodoro', sub: `завершили: ${n(countOf('player_pomo_complete'))}`, val: pomoUsers, base: total, tone: 'mix', unit: 'чел.' },
-    { name: 'Кликнули Скачать Mac', sub: `App Store: ${n(countOf('click_app_store'))} · DMG: ${n(countOf('click_dmg_download'))}`, val: downloadUsersEst, base: total, tone: 'download', unit: downloadEvents ? `${n(downloadEvents)} кл.` : '' },
+    { name: 'Кликнули Скачать Mac', sub: dlSubParts.join(' · '), val: downloadUsers, base: total, tone: 'download', unit: downloadEvents ? `${n(downloadEvents)} кл.` : '' },
   ];
 
   const stepsHtml = steps.map((st, idx) => {
