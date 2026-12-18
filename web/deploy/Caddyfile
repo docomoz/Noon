@@ -1,0 +1,16 @@
+noonsound.com {
+    tls {
+        key_type rsa2048
+    }
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:4175 {
+        header_up X-Noon-Client-IP {remote_host}
+    }
+}
+
+www.noonsound.com {
+    tls {
+        key_type rsa2048
+    }
+    redir https://noonsound.com{uri} permanent
+}

@@ -1,0 +1,22 @@
+# Managed by Noon site deploy
+[Unit]
+Description=Noon website and stats server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=noon-site
+Group=noon-site
+WorkingDirectory=/opt/noon-site/current/web
+EnvironmentFile=-/etc/noon-site.env
+ExecStart=/usr/bin/node /opt/noon-site/current/web/scripts/serve.mjs
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
