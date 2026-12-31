@@ -154,6 +154,7 @@ function breakdownReports(dateRanges) {
 export function normalizePath(rawPath) {
   const clean = String(rawPath || '/').split('?')[0].split('#')[0] || '/';
   if (clean === '/index.html' || clean === '') return '/';
+  if (clean.endsWith('/index.html')) return clean.slice(0, -'index.html'.length);
   return clean;
 }
 

@@ -30,6 +30,7 @@ test('normalizePropertyId, normalizePath, parseByteRange, and keyOf work accurat
   assert.equal(normalizePropertyId(''), '');
 
   assert.equal(normalizePath('/index.html?utm_source=tg'), '/');
+  assert.equal(normalizePath('/alternatives/noizio/index.html'), '/alternatives/noizio/');
   assert.equal(normalizePath('/?mix=rain'), '/');
   assert.equal(normalizePath(''), '/');
 
@@ -364,6 +365,45 @@ test('static site routes serve Noon web app, OG assets, fonts, audio ranges, and
       headers: { Range: 'bytes=99999999-100000000' },
     });
     assert.equal(badRange.status, 416);
+
+    // SEO landing pages, trailing-slash redirects, sitemap.xml, and robots.txt
+    const robots = await fetch(`${baseUrl}/robots.txt`);
+    assert.equal(robots.status, 200);
+    assert.match(robots.headers.get('content-type'), /^text\/plain/);
+    const robotsText = await robots.text();
+    assert.match(robotsText, /Sitemap: https:\/\/noonsound\.com\/sitemap\.xml/);
+    assert.match(robotsText, /Disallow: \/stats\//);
+
+    const sitemap = await fetch(`${baseUrl}/sitemap.xml`);
+    assert.equal(sitemap.status, 200);
+    assert.match(sitemap.headers.get('content-type'), /^application\/xml/);
+    const sitemapXml = await sitemap.text();
+    const locCount = (sitemapXml.match(/<loc>/g) || []).length;
+    assert.ok(locCount >= 32, `Expected at least 32 URLs in sitemap.xml, got ${locCount}`);
+    assert.match(sitemapXml, /https:\/\/noonsound\.com\/alternatives\/noizio\//);
+    assert.match(sitemapXml, /https:\/\/noonsound\.com\/guides\/flow-state-sounds\//);
+
+    const noSlash = await fetch(`${baseUrl}/alternatives/noizio?utm_source=test`, { redirect: 'manual' });
+    assert.equal(noSlash.status, 301);
+    assert.equal(noSlash.headers.get('location'), '/alternatives/noizio/?utm_source=test');
+
+    const altPage = await fetch(`${baseUrl}/alternatives/noizio/`);
+    assert.equal(altPage.status, 200);
+    const altHtml = await altPage.text();
+    assert.match(altHtml, /Noizio/);
+    assert.match(altHtml, /https:\/\/apps\.apple\.com\/app\/id6846480526/);
+    assert.match(altHtml, /https:\/\/github\.com\/docomoz\/Noon\/releases\/latest\/download\/Noon\.dmg/);
+    assert.match(altHtml, /<link rel="canonical" href="https:\/\/noonsound\.com\/alternatives\/noizio\/">/);
+
+    const guidePage = await fetch(`${baseUrl}/guides/flow-state-sounds/`);
+    assert.equal(guidePage.status, 200);
+    const guideHtml = await guidePage.text();
+    assert.match(guideHtml, /deep flow state/i);
+    assert.match(guideHtml, /application\/ld\+json/);
+
+    const explorePage = await fetch(`${baseUrl}/explore/`);
+    assert.equal(explorePage.status, 200);
+    assert.match(await explorePage.text(), /Alternatives/);
 
     // Path traversal blocked
     for (const attack of ['/%2e%2e/HANDOFF.md', '/%2e%2e/web/scripts/serve.mjs', '/..%2fHANDOFF.md', '/nonexistent']) {

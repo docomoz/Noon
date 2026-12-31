@@ -83,7 +83,7 @@ export function resolveSitePath(siteRoot, pathname) {
   return { abs, rel };
 }
 
-async function serveStaticFile(req, res, siteRoot, pathname) {
+async function serveStaticFile(req, res, siteRoot, pathname, search = '') {
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     const body = Buffer.from('Method not allowed', 'utf8');
     res.writeHead(405, {
@@ -121,6 +121,23 @@ async function serveStaticFile(req, res, siteRoot, pathname) {
       return;
     }
     throw error;
+  }
+
+  if (info.isDirectory() && !pathname.endsWith('/')) {
+    try {
+      const indexInfo = await stat(path.join(resolved.abs, 'index.html'));
+      if (indexInfo.isFile()) {
+        res.writeHead(301, {
+          location: `${pathname}/${search}`,
+          'content-length': '0',
+          'x-content-type-options': 'nosniff',
+        });
+        res.end();
+        return;
+      }
+    } catch {
+      // Directory has no index.html; fall through to 404 below.
+    }
   }
 
   if (!info.isFile()) {
@@ -224,12 +241,12 @@ export function createRequestHandler({
         res.end(req.method === 'HEAD' ? undefined : body);
         return;
       }
-      const { pathname } = new URL(req.url, `http://${host}:${port}`);
+      const { pathname, search } = new URL(req.url, `http://${host}:${port}`);
       if (pathname === '/stats' || pathname.startsWith('/stats/')) {
         await stats(req, res);
         return;
       }
-      await serveStaticFile(req, res, siteRoot, pathname);
+      await serveStaticFile(req, res, siteRoot, pathname, search);
     } catch (error) {
       console.error('Request failed:', error);
       if (!res.headersSent) res.writeHead(500);

@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Free Tide Alternative for Mac &amp; Browser — Pomodoro + Sounds | Noon</title>
+  <meta name="description" content="Love Tide’s mix of Pomodoro timer and nature sounds, but want a clean, free Mac menu bar app? Noon pairs 21 living sounds with Pomodoro and call auto-pause.">
+  <meta name="theme-color" content="#f7f5ef">
+  <link rel="canonical" href="https://noonsound.com/alternatives/tide/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Free Tide Alternative for Mac &amp; Browser — Pomodoro + Sounds | Noon">
+  <meta property="og:description" content="Love Tide’s mix of Pomodoro timer and nature sounds, but want a clean, free Mac menu bar app? Noon pairs 21 living sounds with Pomodoro and call auto-pause.">
+  <meta property="og:url" content="https://noonsound.com/alternatives/tide/">
+  <meta property="og:image" content="https://noonsound.com/assets/og-image.png?v=2">
+  <meta property="og:image:alt" content="Noon ambient sound mixer for macOS and web">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Free Tide Alternative for Mac &amp; Browser — Pomodoro + Sounds | Noon">
+  <meta name="twitter:description" content="Love Tide’s mix of Pomodoro timer and nature sounds, but want a clean, free Mac menu bar app? Noon pairs 21 living sounds with Pomodoro and call auto-pause.">
+  <meta name="twitter:image" content="https://noonsound.com/assets/og-image.png?v=2">
+  <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-1N9NNK8BWC"></script>
+  <script>
+    (() => {
+      const id = "G-1N9NNK8BWC";
+      const debug = new URLSearchParams(location.search).get("ga_debug") === "1";
+      const local = location.protocol === "file:" || location.hostname === "localhost" || location.hostname === "127.0.0.1" || location.hostname === "[::1]" || location.hostname.endsWith(".local");
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function(){ window.dataLayer.push(arguments); };
+      if (local && !debug) {
+        window["ga-disable-" + id] = true;
+        return;
+      }
+      window.gtag("js", new Date());
+      window.gtag("config", id, debug ? { debug_mode: true } : {});
+    })();
+  </script>
+  <script>
+    try {
+      if (localStorage.getItem("noon_theme") === "dark") document.documentElement.dataset.theme = "dark";
+    } catch {}
+  </script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Noon","applicationCategory":"ProductivityApplication","operatingSystem":"macOS 14+, Web","url":"https://noonsound.com/","downloadUrl":"https://apps.apple.com/app/id6846480526","softwareRequirements":"macOS 14 Sonoma or later (Apple Silicon & Intel)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Maksim Berezkin"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Noon","item":"https://noonsound.com/"},{"@type":"ListItem","position":2,"name":"Alternatives","item":"https://noonsound.com/explore/"},{"@type":"ListItem","position":3,"name":"Tide Alternative","item":"https://noonsound.com/alternatives/tide/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How does Noon’s Pomodoro timer work with sound?","acceptedAnswer":{"@type":"Answer","text":"Your chosen mix plays during focus blocks. At the end of focus, a singing-bowl chime sounds and the audio fades smoothly to silence for your 5-minute (or 15-minute long) break, then gently returns when focus resumes."}},{"@type":"Question","name":"Can I pause Pomodoro with a keyboard shortcut?","acceptedAnswer":{"@type":"Answer","text":"Yes. Pausing playback with ⌃⌥P during a focus block automatically pauses the Pomodoro countdown, and pressing it again resumes both."}}]}]}</script>
+  <link rel="stylesheet" href="/seo.css">
+  <script type="module" src="/seo.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="sun" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="4.3"/>
+      <path d="M12 1.5v2.3m0 16.4v2.3M1.5 12h2.3m16.4 0h2.3M4.6 4.6l1.6 1.6m11.6 11.6 1.6 1.6m0-14.8-1.6 1.6M6.2 17.8l-1.6 1.6"/>
+    </symbol>
+    <symbol id="moon" viewBox="0 0 24 24">
+      <path d="M21 14.5A9.5 9.5 0 0 1 9.5 3a9.25 9.25 0 1 0 11.5 11.5Z"/>
+    </symbol>
+    <symbol id="play" viewBox="0 0 24 24">
+      <path fill="currentColor" stroke="none" d="M6 4.9C6 3.2 7.6 2.4 9 3.2l12 7.2c1.25.73 1.25 2.47 0 3.2L9 20.8c-1.4.83-3 .03-3-1.7Z"/>
+    </symbol>
+    <symbol id="apple" viewBox="0 0 24 24">
+      <path fill="currentColor" stroke="none" d="M16.8 1.2c.08 1.25-.44 2.57-1.23 3.45-.85 1-2.14 1.75-3.41 1.63-.15-1.2.39-2.47 1.22-3.38.85-.92 2.21-1.63 3.42-1.7ZM20.86 8.52c-.1.07-2.65 1.56-2.61 4.55.04 3.46 3.06 4.57 3.1 4.58-.02.09-.47 1.64-1.58 3.23-.95 1.37-1.95 2.71-3.49 2.73-1.51.03-1.99-.89-3.74-.89s-2.29.86-3.74.92c-1.49.05-2.63-1.5-3.58-2.85C3.28 18 1.78 12.93 3.78 9.46c.99-1.7 2.74-2.78 4.64-2.81 1.46-.02 2.83 1 3.73 1s2.58-1.2 4.35-1.02c.74.02 2.82.3 4.36 1.89Z"/>
+    </symbol>
+    <symbol id="arrow-right" viewBox="0 0 24 24">
+      <path d="M5 12h14m-5.5-5.5L19 12l-5.5 5.5"/>
+    </symbol>
+  </svg>
+  <header id="masthead">
+    <div class="wrap bar">
+      <a class="brand" href="/" data-track-link="seo_brand_home" data-track-loc="header">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <line x1="2" y1="14" x2="2" y2="18" stroke-width="2.7"/>
+          <line x1="6" y1="10" x2="6" y2="22" stroke-width="2.7"/>
+          <line x1="10" y1="7" x2="10" y2="25" stroke-width="2.7"/>
+          <line x1="14" y1="4" x2="14" y2="28" stroke-width="2.7"/>
+          <line x1="18" y1="2" x2="18" y2="30" stroke-width="2.7"/>
+          <line x1="22" y1="7" x2="22" y2="25" stroke-width="2.7"/>
+          <line x1="26" y1="10" x2="26" y2="22" stroke-width="2.7"/>
+          <line x1="30" y1="14" x2="30" y2="18" stroke-width="2.7"/>
+        </svg>Noon
+      </a>
+      <nav id="navigation" aria-label="Main">
+        <a href="/" data-track-link="seo_nav_mixer" data-track-loc="header">Web Mixer</a>
+        <a href="/explore/" data-track-link="seo_nav_explore" data-track-loc="header">Explore</a>
+        <a href="https://github.com/docomoz/Noon" target="_blank" rel="noopener" data-track-link="nav_github" data-track-loc="header">GitHub</a>
+        <a href="https://github.com/docomoz/Noon/releases" target="_blank" rel="noopener" data-track-link="nav_releases" data-track-loc="header">Releases</a>
+      </nav>
+      <div class="tools">
+        <button class="icon-button" id="themeToggle" aria-label="Switch to dark mode">
+          <svg aria-hidden="true"><use href="#moon"/></svg>
+        </button>
+        <button class="icon-button" id="menuToggle" aria-label="Menu" aria-expanded="false" aria-controls="navigation">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="seo-hero">
+      <div class="wrap">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <a href="/">Noon</a>
+          <span aria-hidden="true">/</span>
+          <a href="/explore/#alternatives">Alternatives</a>
+          <span aria-hidden="true">/</span>
+          <span>Tide</span>
+        </nav>
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <h1>A free Mac alternative to <em>Tide</em></h1>
+            <p class="hero-lead">Tide blends Pomodoro focus blocks with nature sounds, mainly on mobile with a Premium tier. Noon brings that exact calm ritual natively to your Mac menu bar and browser — completely free.</p>
+            <div class="actions">
+              <a class="btn-mac" href="https://apps.apple.com/app/id6846480526" target="_blank" rel="noopener" data-track-loc="seo_hero_tide">
+                <svg aria-hidden="true"><use href="#apple"/></svg>
+                <span>Download for Mac</span>
+              </a>
+              <a class="btn-web" href="/?mix=rain%3A48%2Cbirds%3A28%2Criver%3A36&amp;name=Calm+Focus" data-track-link="seo_hero_web_tide" data-track-loc="seo_hero">
+                <svg aria-hidden="true"><use href="#play"/></svg>
+                <span>Try Calm Focus in browser</span>
+              </a>
+            </div>
+            <p class="hero-meta">Free for macOS 14+ (Apple Silicon &amp; Intel) · Or <a href="https://github.com/docomoz/Noon/releases/latest/download/Noon.dmg" data-track-loc="seo_hero_tide">download Noon.dmg</a> directly</p>
+          </div>
+          <aside class="mix-card" aria-label="Recommended Noon sound mix">
+    <div class="mix-card-head">
+      <div>
+        <div class="mix-card-kicker">Recommended mix</div>
+        <div class="mix-card-title">Calm Focus</div>
+      </div>
+    </div>
+    <div class="mix-tracks">
+      <div class="mix-track">
+      <span class="mix-track-name">Rain</span>
+      <span class="mix-track-pct">48%</span>
+      <div class="mix-bar"><span style="width:48%;--bar-tint:#4F8EF7"></span></div>
+    </div>
+<div class="mix-track">
+      <span class="mix-track-name">Birds</span>
+      <span class="mix-track-pct">28%</span>
+      <div class="mix-bar"><span style="width:28%;--bar-tint:#8DC63F"></span></div>
+    </div>
+<div class="mix-track">
+      <span class="mix-track-name">Stream</span>
+      <span class="mix-track-pct">36%</span>
+      <div class="mix-bar"><span style="width:36%;--bar-tint:#1FBFB0"></span></div>
+    </div>
+    </div>
+    <a class="mix-card-link" href="/?mix=rain%3A48%2Cbirds%3A28%2Criver%3A36&amp;name=Calm+Focus" data-track-link="seo_mix_card_tide" data-track-loc="seo_mix_card">
+      <span>Open this mix in web player</span>
+      <svg aria-hidden="true"><use href="#arrow-right"/></svg>
+    </a>
+  </aside>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap seo-body">
+      <section aria-labelledby="whyHeading">
+        <div class="section-head">
+          <h2 id="whyHeading">Why people switch from Tide to Noon</h2>
+          <p>Noon is a native macOS menu bar mixer with 21 living sounds that never loop, a built-in Pomodoro timer, and automatic muting during calls — free with no account or subscription.</p>
+        </div>
+        <div class="points-grid">
+          <article class="point">
+    <h3>Pomodoro right in your menu bar</h3>
+    <p>See your remaining focus time at a glance beside Noon’s gently breathing waveform icon — without keeping a phone app open on your desk.</p>
+  </article>
+<article class="point">
+    <h3>Silent breaks marked by a singing bowl</h3>
+    <p>When a focus block finishes, a single singing-bowl strike rings out and your soundscape fades smoothly into silence so your break actually feels like a break.</p>
+  </article>
+<article class="point">
+    <h3>Layer custom scenes, not fixed tracks</h3>
+    <p>Blend stream water, distant birds, rain, or café chatter at your exact levels instead of choosing one fixed soundscape.</p>
+  </article>
+        </div>
+      </section>
+
+      <section aria-labelledby="compareHeading">
+        <div class="section-head">
+          <h2 id="compareHeading">Noon vs Tide at a glance</h2>
+        </div>
+        <div class="table-wrap">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th scope="col">Feature</th>
+                <th scope="col" class="col-noon">Noon</th>
+                <th scope="col">Tide</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+    <td>Price</td>
+    <td class="col-noon">100% free — no Premium paywall</td>
+    <td class="col-other">Freemium with Tide Premium subscription</td>
+  </tr>
+<tr>
+    <td>macOS experience</td>
+    <td class="col-noon">Native menu bar app + Liquid Glass</td>
+    <td class="col-other">Mobile-first (iOS/Android + browser extension)</td>
+  </tr>
+<tr>
+    <td>Pomodoro timer</td>
+    <td class="col-noon">15–45 min focus + silent breaks + bowl chime</td>
+    <td class="col-other">Pomodoro timer with stats</td>
+  </tr>
+<tr>
+    <td>Sound mixing</td>
+    <td class="col-noon">Mix any of 21 living sounds freely</td>
+    <td class="col-other">Single preset nature soundscapes</td>
+  </tr>
+<tr>
+    <td>Menu bar countdown</td>
+    <td class="col-noon">Live countdown + phase icon in menu bar</td>
+    <td class="col-other">No native menu bar countdown</td>
+  </tr>
+<tr>
+    <td>Quiet during calls</td>
+    <td class="col-noon">Auto-fades during Zoom, Meet &amp; FaceTime</td>
+    <td class="col-other">Manual pause</td>
+  </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section aria-labelledby="fitHeading">
+        <div class="section-head">
+          <h2 id="fitHeading">Which one fits you best</h2>
+        </div>
+        <div class="verdict-grid">
+          <div class="verdict-box">
+            <h3>Choose Noon if</h3>
+            <ul><li>You want Tide’s Pomodoro + ambient sound workflow natively on macOS</li>
+<li>You want every sound and custom mix unlocked for free</li>
+<li>You want automatic muting when a video call begins</li></ul>
+          </div>
+          <div class="verdict-box other">
+            <h3>Stick with Tide if</h3>
+            <ul><li>You primarily want mobile sleep tracking, guided breathing animations, and iOS/Android daily streaks</li></ul>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="faqHeading">
+    <div class="section-head">
+      <h2 id="faqHeading">Common questions</h2>
+    </div>
+    <div class="faq-list">
+      <details class="faq-item" open>
+    <summary>How does Noon’s Pomodoro timer work with sound?</summary>
+    <p>Your chosen mix plays during focus blocks. At the end of focus, a singing-bowl chime sounds and the audio fades smoothly to silence for your 5-minute (or 15-minute long) break, then gently returns when focus resumes.</p>
+  </details>
+<details class="faq-item">
+    <summary>Can I pause Pomodoro with a keyboard shortcut?</summary>
+    <p>Yes. Pausing playback with ⌃⌥P during a focus block automatically pauses the Pomodoro countdown, and pressing it again resumes both.</p>
+  </details>
+    </div>
+  </section>
+      <section class="download-band" aria-labelledby="downloadHeading">
+    <div>
+      <h2 id="downloadHeading">Bring Noon to your Mac menu bar</h2>
+      <p>21 living ambient sounds, Living Mix, Pomodoro timer, and automatic Quiet During Calls — free for macOS 14+ on Apple Silicon and Intel.</p>
+    </div>
+    <div class="download-actions">
+      <div class="download-row">
+        <a class="btn-mac" href="https://apps.apple.com/app/id6846480526" target="_blank" rel="noopener" data-track-loc="seo_bottom_tide">
+          <svg aria-hidden="true"><use href="#apple"/></svg>
+          <span>Download for Mac</span>
+        </a>
+        <a class="btn-web" href="/?mix=rain%3A48%2Cbirds%3A28%2Criver%3A36&amp;name=Calm+Focus" data-track-link="seo_bottom_web_tide" data-track-loc="seo_bottom">
+          <svg aria-hidden="true"><use href="#play"/></svg>
+          <span>Try in browser</span>
+        </a>
+      </div>
+      <div class="brew-note">
+        Or <a href="https://github.com/docomoz/Noon/releases/latest/download/Noon.dmg" data-track-loc="seo_bottom_tide" style="text-decoration:underline;text-underline-offset:2px">download Noon.dmg</a> · Homebrew: <code>brew install --cask docomoz/tap/noon</code>
+      </div>
+    </div>
+  </section>
+      <section aria-labelledby="relatedHeading">
+    <div class="section-head">
+      <h2 id="relatedHeading">Keep exploring</h2>
+    </div>
+    <div class="related-grid">
+      <a class="page-card" href="/guides/pomodoro-timer-mac/" data-track-link="seo_related_pomodoro-timer-mac" data-track-loc="seo_related">
+      <div>
+        <div class="page-card-tag">Pomodoro</div>
+        <h3>A calm Pomodoro timer for the Mac menu bar</h3>
+      </div>
+      <p>15–45 min focus cycles in the Mac menu bar with silent breaks and a gentle singing-bowl chime.</p>
+    </a>
+<a class="page-card" href="/alternatives/calm/" data-track-link="seo_related_calm" data-track-loc="seo_related">
+      <div>
+        <div class="page-card-tag">Alternative</div>
+        <h3>Free Calm alternative</h3>
+      </div>
+      <p>Skip the $70/yr subscription if you just want calm, non-looping ambient soundscapes on Mac.</p>
+    </a>
+<a class="page-card" href="/alternatives/noisli/" data-track-link="seo_related_noisli" data-track-loc="seo_related">
+      <div>
+        <div class="page-card-tag">Alternative</div>
+        <h3>Free Noisli alternative</h3>
+      </div>
+      <p>Unlimited ambient mixing and Pomodoro focus on Mac and web — no $10/mo subscription or daily timer cap.</p>
+    </a>
+<a class="page-card" href="/guides/flow-state-sounds/" data-track-link="seo_related_flow-state-sounds" data-track-loc="seo_related">
+      <div>
+        <div class="page-card-tag">Flow State</div>
+        <h3>Ambient sounds for deep flow state</h3>
+      </div>
+      <p>How non-looping ambient audio lowers friction into flow and protects long focus sessions.</p>
+    </a>
+    </div>
+  </section>
+    </div>
+  </main>
+  <footer class="seo-footer" aria-label="Footer">
+    <div class="wrap footer-inner">
+      <div class="footer-links">
+        <a href="/" data-track-link="seo_footer_home" data-track-loc="footer">Noon Web Mixer</a>
+        <a href="/explore/" data-track-link="seo_footer_explore" data-track-loc="footer">Alternatives &amp; Guides</a>
+        <a href="https://apps.apple.com/app/id6846480526" target="_blank" rel="noopener" data-track-loc="seo_footer">Mac App Store</a>
+        <a href="https://github.com/docomoz/Noon/releases/latest/download/Noon.dmg" data-track-loc="seo_footer">Download .dmg</a>
+      </div>
+      <div class="footer-links">
+        <a href="https://t.me/docomoz" target="_blank" rel="noopener" data-track-link="footer_author_telegram" data-track-loc="footer">Made by Maksim Berezkin</a>
+        <a href="https://github.com/docomoz/Noon/blob/main/AppStore/PRIVACY.md" target="_blank" rel="noopener" data-track-link="footer_privacy" data-track-loc="footer">Privacy</a>
+        <a href="https://github.com/docomoz/Noon/blob/main/CREDITS.md" target="_blank" rel="noopener" data-track-link="footer_credits" data-track-loc="footer">Credits</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
