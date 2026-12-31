@@ -65,4 +65,31 @@ systemctl is-active --quiet noon-site.service
 # Keep the 3 most recent releases to save disk space.
 ls -1dt "$base"/releases/release.* 2>/dev/null | tail -n +4 | xargs -r rm -rf
 
-echo 'Noon site is running on 127.0.0.1:4175; configure Caddy separately.'
+# Disable HTTP/3 (QUIC) and emit Alt-Svc: clear in Caddy so iOS Safari never stalls on UDP 443.
+caddyfile=/etc/caddy/Caddyfile
+if [ -f "$caddyfile" ] && [ -f web/deploy/configure-caddy.mjs ] && command -v caddy >/dev/null 2>&1; then
+  tmp_caddy=$(mktemp /etc/caddy/.Caddyfile.noon.XXXXXX)
+  status=$(/usr/bin/node web/deploy/configure-caddy.mjs "$caddyfile" "$tmp_caddy")
+  if [ "$status" = "changed" ]; then
+    if ! caddy validate --config "$tmp_caddy" --adapter caddyfile; then
+      rm -f "$tmp_caddy"
+      echo 'Caddyfile validation failed; leaving existing Caddyfile untouched.' >&2
+      exit 1
+    fi
+    cp -a "$caddyfile" "${caddyfile}.bak.noon"
+    cp "$tmp_caddy" "$caddyfile"
+    rm -f "$tmp_caddy"
+    if ! systemctl reload caddy; then
+      cp -a "${caddyfile}.bak.noon" "$caddyfile"
+      systemctl reload caddy || true
+      echo 'Failed to reload Caddy; restored backup.' >&2
+      exit 1
+    fi
+    systemctl is-active --quiet caddy
+    echo 'Updated Caddyfile (HTTP/3 disabled, Alt-Svc: clear) and reloaded Caddy.'
+  else
+    rm -f "$tmp_caddy"
+  fi
+fi
+
+echo 'Noon site is running on 127.0.0.1:4175.'

@@ -1,4 +1,11 @@
+{
+    servers {
+        protocols h1 h2
+    }
+}
+
 noonsound.com {
+    header Alt-Svc clear
     tls {
         key_type rsa2048
     }
@@ -9,6 +16,7 @@ noonsound.com {
 }
 
 www.noonsound.com {
+    header Alt-Svc clear
     tls {
         key_type rsa2048
     }

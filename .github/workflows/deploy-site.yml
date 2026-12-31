@@ -68,7 +68,10 @@ jobs:
       - name: Verify live site and /stats
         run: |
           set -euo pipefail
-          test "$(curl -sS -o /dev/null -w '%{http_code}' https://noonsound.com/)" = "200"
-          test "$(curl -sS -o /dev/null -w '%{http_code}' 'https://noonsound.com/assets/og-image.png?v=2')" = "200"
-          test "$(curl -sS -r 0-511 -o /dev/null -w '%{http_code}' https://noonsound.com/audio/rain.mp3)" = "206"
-          test "$(curl -sS -o /dev/null -w '%{http_code}' https://noonsound.com/stats)" = "401"
+          CURL_RETRY=(curl -sS --retry 6 --retry-delay 1 --retry-all-errors)
+          test "$("${CURL_RETRY[@]}" -o /dev/null -w '%{http_code}' https://noonsound.com/)" = "200"
+          test "$("${CURL_RETRY[@]}" -o /dev/null -w '%{http_code}' 'https://noonsound.com/assets/og-image.png?v=2')" = "200"
+          test "$("${CURL_RETRY[@]}" -r 0-511 -o /dev/null -w '%{http_code}' https://noonsound.com/audio/rain.mp3)" = "206"
+          test "$("${CURL_RETRY[@]}" -o /dev/null -w '%{http_code}' https://noonsound.com/stats)" = "401"
+          HEADERS=$("${CURL_RETRY[@]}" -I https://noonsound.com/)
+          ! echo "$HEADERS" | grep -iq 'h3='

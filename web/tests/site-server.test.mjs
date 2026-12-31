@@ -8,6 +8,7 @@ import path from 'node:path';
 import { createGa, EVENTS, keyOf, normalizePath, normalizePropertyId, rowsOf, shape } from '../scripts/ga.mjs';
 import { createStatsHandler } from '../scripts/stats-server.mjs';
 import { createRequestHandler, parseByteRange } from '../scripts/serve.mjs';
+import { patchCaddyfile } from '../deploy/configure-caddy.mjs';
 
 const basic = (user, pass) => `Basic ${Buffer.from(`${user}:${pass}`).toString('base64')}`;
 
@@ -376,7 +377,7 @@ test('VPS deploy manifest and tracked events are consistent', async () => {
   const unit = await readFile(new URL('../deploy/noon-site.service', import.meta.url), 'utf8');
   assert.match(unit, /^EnvironmentFile=-\/etc\/noon-site\.env$/m);
   const pkgScript = await readFile(new URL('../scripts/package-vps.mjs', import.meta.url), 'utf8');
-  for (const file of ['site', 'web/scripts/serve.mjs', 'web/scripts/ga.mjs', 'web/scripts/stats-server.mjs', 'web/stats/index.html', 'web/stats/world-110m.json']) {
+  for (const file of ['site', 'web/scripts/serve.mjs', 'web/scripts/ga.mjs', 'web/scripts/stats-server.mjs', 'web/stats/index.html', 'web/stats/world-110m.json', 'web/deploy/configure-caddy.mjs']) {
     assert.ok(pkgScript.includes(file), `package-vps.mjs must include ${file}`);
   }
   assert.ok(EVENTS.includes('listening_start'));
@@ -384,4 +385,28 @@ test('VPS deploy manifest and tracked events are consistent', async () => {
   assert.ok(EVENTS.includes('click_dmg_download'));
   assert.ok(EVENTS.includes('player_pomo_start'));
   assert.equal(rowsOf({}).length, 0);
+});
+
+test('patchCaddyfile disables HTTP/3 safely across Caddyfile shapes and is idempotent', () => {
+  // 1. No global options block, multiple sites
+  const noGlobal = `other.example.com {\n    respond "ok"\n}\n\nnoonsound.com {\n    reverse_proxy 127.0.0.1:4175\n}\n\nwww.noonsound.com {\n    redir https://noonsound.com{uri} permanent\n}\n`;
+  const patched1 = patchCaddyfile(noGlobal);
+  assert.match(patched1, /^\{\n    servers \{\n        protocols h1 h2\n    \}\n\}/);
+  assert.match(patched1, /noonsound\.com \{\n    header Alt-Svc clear\n/);
+  assert.match(patched1, /www\.noonsound\.com \{\n    header Alt-Svc clear\n/);
+  assert.doesNotMatch(patched1, /other\.example\.com \{\n    header Alt-Svc clear/);
+  assert.equal(patchCaddyfile(patched1), patched1);
+
+  // 2. Existing global options block without servers
+  const withEmail = `# Caddy config\n{\n    email admin@example.com\n}\n\nnoonsound.com {\n    reverse_proxy 127.0.0.1:4175\n}\n`;
+  const patched2 = patchCaddyfile(withEmail);
+  assert.match(patched2, /email admin@example\.com\n    servers \{\n        protocols h1 h2\n    \}/);
+  assert.equal(patchCaddyfile(patched2), patched2);
+
+  // 3. Existing servers block with h3 enabled
+  const withH3 = `{\n    servers {\n        protocols h1 h2 h3\n    }\n}\n\nnoonsound.com {\n    header Alt-Svc clear\n    reverse_proxy 127.0.0.1:4175\n}\n`;
+  const patched3 = patchCaddyfile(withH3);
+  assert.match(patched3, /protocols h1 h2\n/);
+  assert.doesNotMatch(patched3, /\bh3\b/);
+  assert.equal(patchCaddyfile(patched3), patched3);
 });

@@ -22,6 +22,7 @@ const result = spawnSync(
     'web/stats/world-110m.json',
     'web/deploy/noon-site.service',
     'web/deploy/Caddyfile',
+    'web/deploy/configure-caddy.mjs',
     'web/deploy/install.sh',
     'web/deploy/README.md',
   ],
